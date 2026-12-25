@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 echo "Running pre-commit checks..."
-npx lint-staged --max-arg-length 6000
+pnpm exec lint-staged --max-arg-length 6000
 
 # This package's own stats, taken with itself from source. A consuming project
 # runs the same step as: npx --no-install codebase-growth pre-commit || true
-npm run --silent codebase-growth -- pre-commit
+pnpm --silent run codebase-growth pre-commit

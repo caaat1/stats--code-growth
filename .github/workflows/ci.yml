@@ -18,11 +18,13 @@ jobs:
         with:
           # The page's tooltips and the tests read git history.
           fetch-depth: 0
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
+          cache: pnpm
           node-version: ${{ matrix.node }}
-      - run: npm ci
-      - run: npm run validate
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run validate
       - run: npm pack --dry-run
       # A git install runs prepare and nothing else; without a build there it
       # still succeeds, with no dist/. Linux only: a Windows path in a git+file
