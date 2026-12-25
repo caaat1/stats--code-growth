@@ -3,12 +3,12 @@ import nodePath from 'node:path'
 import { test } from 'node:test'
 
 import { createDirectory } from '../../test/helper/directory/create.ts'
-import { findProjectRootDirectory } from '../project/root/directory/find.ts'
+import { findPackageRootDirectory } from '../package/root/directory/find.ts'
 
 import { formatSource } from './format.ts'
 
 await test('formatSource follows the style of a project with Prettier', async () => {
-  const rootDirectory = await findProjectRootDirectory(import.meta.dirname)
+  const rootDirectory = await findPackageRootDirectory(import.meta.dirname)
   assert.equal(
     await formatSource(
       rootDirectory,

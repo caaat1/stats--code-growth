@@ -3,7 +3,7 @@ import { appendFile, readFile, writeFile } from 'node:fs/promises'
 import nodePath from 'node:path'
 import { test } from 'node:test'
 
-import { createDirectory } from '../../test/helper/directory/create.ts'
+import { createGitRepositoryStaged } from '../../test/helper/git/repository/staged/create.ts'
 import { message } from '../message.ts'
 import type { Stats } from '../stats.ts'
 
@@ -16,7 +16,11 @@ const date = new Date('2026-09-27T15:12:31Z')
 
 async function createRenderedStats(): Promise<Stats> {
   const stats = await readStats(
-    await createDirectory({ 'package.json': '{}', 'src/a.ts': 'x\ny\n' })
+    await createGitRepositoryStaged({
+      'package.json': '{}',
+      'src/a.ts': 'x\ny\n',
+      'stats/general/config.json': '{}',
+    })
   )
   await collectStats(stats, date)
   await renderStats(stats)
@@ -25,7 +29,10 @@ async function createRenderedStats(): Promise<Stats> {
 
 await test('checkStats finds nothing right after a render, and nothing without snapshots', async () => {
   assert.deepEqual(await checkStats(await createRenderedStats()), [])
-  const rootDirectory = await createDirectory({ 'package.json': '{}' })
+  const rootDirectory = await createGitRepositoryStaged({
+    'package.json': '{}',
+    'stats/general/config.json': '{}',
+  })
   const empty = await readStats(rootDirectory)
   assert.deepEqual(await checkStats(empty), [])
 })

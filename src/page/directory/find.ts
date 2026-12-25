@@ -1,8 +1,8 @@
 import nodePath from 'node:path'
 
-import { findProjectRootDirectory } from '../../project/root/directory/find.ts'
+import { findPackageRootDirectory } from '../../package/root/directory/find.ts'
 
 export async function findPageDirectory(): Promise<string> {
-  const rootDirectory = await findProjectRootDirectory(import.meta.dirname)
+  const rootDirectory = await findPackageRootDirectory(import.meta.dirname)
   return nodePath.join(rootDirectory, 'dist', 'page')
 }

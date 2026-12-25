@@ -33,9 +33,12 @@ jobs:
         run: |
           mkdir consumer
           cd consumer
+          git init
           npm init -y
           mkdir src
           echo 'export const a = 1' > src/a.ts
           npm install --save-dev "git+file://$GITHUB_WORKSPACE"
+          npx --no-install code-growth init
+          git add src stats
           npx --no-install code-growth
           npx --no-install code-growth check

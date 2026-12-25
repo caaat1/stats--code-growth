@@ -12,7 +12,7 @@
   "description": "Track how a codebase grows: one size snapshot per commit, kept in the repo, with a page of trends.",
   "devDependencies": {
     "@fibber/eslint-config-taut": "github:caaat1/eslint--config--taut#v0.1.15",
-    "@fibber/hwb-workbench": "github:caaat1/hwb-workbench#v0.1.1",
+    "@fibber/hwb-workbench": "github:caaat1/npm--workbench-color-customizations--hwb#v0.1.1",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.20.5",
     "chart.js": "4.5.1",
