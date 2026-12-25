@@ -3,6 +3,7 @@ import nodePath from 'node:path'
 import { test } from 'node:test'
 
 import { createDirectory } from '../../test/helper/directory/create.ts'
+import { createGitRepositoryStaged } from '../../test/helper/git/repository/staged/create.ts'
 import { scanMeasure } from '../measure/scan.ts'
 
 import { configDefault } from './default.ts'
@@ -23,7 +24,7 @@ await test('readConfig gives the defaults without a file, and reads one that exi
 })
 
 await test('the default test patterns take in test and spec files of any language', async () => {
-  const rootDirectory = await createDirectory({
+  const rootDirectory = await createGitRepositoryStaged({
     'src/a.js': '',
     'src/a.spec.js': '',
     'src/a.test.ts': '',

@@ -6,13 +6,17 @@ import { test } from 'node:test'
 import { isFileExisting } from '../file/existing/is.ts'
 import { createDirectory } from '../../test/helper/directory/create.ts'
 import { createGitRepository } from '../../test/helper/git/repository/create.ts'
+import { createGitRepositoryStaged } from '../../test/helper/git/repository/staged/create.ts'
 import { runGit } from '../git/run.ts'
 import { message } from '../message.ts'
 
 import { runCli } from './run.ts'
 
 async function createProject(): Promise<string> {
-  return await createDirectory({ 'package.json': '{}', 'src/a.ts': 'x\ny\n' })
+  return await createGitRepositoryStaged({
+    'package.json': '{}',
+    'src/a.ts': 'x\ny\n',
+  })
 }
 
 async function runCapturing(
@@ -119,7 +123,9 @@ await test('help and version print and succeed, a bad command exits 1 with why',
 })
 
 await test('a project with nothing to measure exits 1 with why', async () => {
-  const rootDirectory = await createDirectory({ 'package.json': '{}' })
+  const rootDirectory = await createGitRepositoryStaged({
+    'package.json': '{}',
+  })
   const { code, line } = await runCapturing(['collect'], rootDirectory)
   assert.equal(code, 1)
   assert.deepEqual(line, [
@@ -139,7 +145,10 @@ await test('pre-commit prints what it did', async () => {
 })
 
 await test('pre-commit never blocks outside a repository', async () => {
-  const notRepository = await createProject()
+  const notRepository = await createDirectory({
+    'package.json': '{}',
+    'src/a.ts': 'x\n',
+  })
   const hiccup = await runCapturing(['pre-commit'], notRepository)
   assert.equal(hiccup.code, 0)
   assert.ok(

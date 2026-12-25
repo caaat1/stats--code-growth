@@ -25,6 +25,8 @@ npx --no-install code-growth pre-commit || true
 
 The step only acts when a commit stages something measured, stages exactly the files it writes, and never blocks a commit. It skips while the snapshots folder holds changes you haven't staged, so the page never shows a snapshot the commit lacks.
 
+A snapshot measures what is staged in Git, not what the folder holds: it describes exactly the commit it joins, whatever edits you leave out of it, and comes out the same on every machine. So run `git add` before taking a first snapshot of new files. Files Git ignores never count, and neither do empty folders, which Git doesn't record.
+
 ## What it keeps in your repo
 
 Everything goes in `stats/general/`, and all of it is meant to be committed:
@@ -57,7 +59,7 @@ Every key is optional, and an unknown key is an error rather than silently ignor
 
 | Command                      | What it does                                                  |
 | ---------------------------- | ------------------------------------------------------------- |
-| `code-growth`                | Take a snapshot and render                                    |
+| `code-growth`                | Take a snapshot of what is staged and render                  |
 | `code-growth collect`        | Take a snapshot only                                          |
 | `code-growth render`         | Render `latest.md` and the page from the snapshots            |
 | `code-growth check`          | Exit 1 if what's rendered doesn't match the snapshots, for CI |

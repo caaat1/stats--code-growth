@@ -4,8 +4,7 @@ import nodePath from 'node:path'
 import { test } from 'node:test'
 
 import { isFileExisting } from '../file/existing/is.ts'
-import { createDirectory } from '../../test/helper/directory/create.ts'
-import { createGitRepository } from '../../test/helper/git/repository/create.ts'
+import { createGitRepositoryStaged } from '../../test/helper/git/repository/staged/create.ts'
 import { runGit } from '../git/run.ts'
 import { readGraphDataEntry } from '../graph/data/entry/read.ts'
 import { readGraphDataName } from '../graph/data/name/read.ts'
@@ -19,7 +18,10 @@ import { renderStats } from './render.ts'
 const date = new Date('2026-09-27T15:12:31Z')
 
 async function createProject(): Promise<string> {
-  return await createDirectory({ 'package.json': '{}', 'src/a.ts': 'x\ny\n' })
+  return await createGitRepositoryStaged({
+    'package.json': '{}',
+    'src/a.ts': 'x\ny\n',
+  })
 }
 
 await test('renderStats writes nothing without snapshots', async () => {
@@ -62,7 +64,7 @@ await test('renderStats writes latest.md and the page beside the graph data', as
 })
 
 await test('renderStats names each point by the commit that added its snapshot', async () => {
-  const rootDirectory = await createGitRepository({
+  const rootDirectory = await createGitRepositoryStaged({
     'package.json': '{}',
     'src/a.ts': 'x\n',
   })
@@ -84,7 +86,7 @@ await test('renderStats names each point by the commit that added its snapshot',
 })
 
 await test('renderStats writes every file in the style of a project with Prettier', async () => {
-  const rootDirectory = await createDirectory(
+  const rootDirectory = await createGitRepositoryStaged(
     {
       '.prettierrc': '{ "semi": true, "tabWidth": 4 }',
       'package.json': '{}',
@@ -111,7 +113,7 @@ await test('renderStats writes every file in the style of a project with Prettie
 })
 
 await test('readStats takes the name the config states over the folder name', async () => {
-  const rootDirectory = await createDirectory({
+  const rootDirectory = await createGitRepositoryStaged({
     'package.json': '{}',
     'stats/general/config.json': '{ "project": "named" }',
   })

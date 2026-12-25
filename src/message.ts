@@ -48,7 +48,8 @@ export const message = {
         'Usage: code-growth [command] [--dir <folder>]',
         '',
         'Commands:',
-        '  run                 Take a snapshot and render (the default)',
+        '  run                 Take a snapshot of what is staged ' +
+          'and render (the default)',
         '  collect             Take a snapshot only',
         '  render              Render latest.md and the page from ' +
           'the snapshots',
@@ -95,8 +96,8 @@ export const message = {
       `${path} is not tracked by git, so removing it couldn't be undone: ` +
       'remove it yourself.',
     includeEmpty: (include: string, root: string): string =>
-      `No files match include ${include} under ${root}: ` +
-      "check the config's include.",
+      `Git holds no files matching include ${include} under ${root}: ` +
+      "stage them with git add, or check the config's include.",
     packageJsonMissing: (start: string): string =>
       `No package.json found above ${start}`,
     packageVersionMissing: (path: string): string =>

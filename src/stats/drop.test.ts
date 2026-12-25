@@ -3,7 +3,7 @@ import { readdir, rm } from 'node:fs/promises'
 import nodePath from 'node:path'
 import { test } from 'node:test'
 
-import { createGitRepository } from '../../test/helper/git/repository/create.ts'
+import { createGitRepositoryStaged } from '../../test/helper/git/repository/staged/create.ts'
 import { removeGitFile } from '../git/file/remove.ts'
 import { runGit } from '../git/run.ts'
 import type { Stats } from '../stats.ts'
@@ -15,7 +15,7 @@ import { readStats } from './read.ts'
 import { renderStats } from './render.ts'
 
 async function createStats(): Promise<Stats> {
-  const rootDirectory = await createGitRepository({
+  const rootDirectory = await createGitRepositoryStaged({
     'package.json': '{}',
     'src/a.ts': 'x\n',
   })

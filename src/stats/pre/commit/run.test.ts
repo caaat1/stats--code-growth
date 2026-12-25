@@ -8,6 +8,7 @@ import { createGitRepository } from '../../../../test/helper/git/repository/crea
 import { runGit } from '../../../git/run.ts'
 import { message } from '../../../message.ts'
 import { findProjectRootDirectory } from '../../../project/root/directory/find.ts'
+import { readSnapshotFile } from '../../../snapshot/file/read.ts'
 import { collectStats } from '../../collect.ts'
 import { readStats } from '../../read.ts'
 import { renderStats } from '../../render.ts'
@@ -250,4 +251,20 @@ await test('as a real pre-commit hook it joins a commit of all changes', async (
     await runGit(rootDirectory, 'show', '--name-only', '--format=', 'HEAD'),
     /stats\/general\/latest\.md/v
   )
+})
+
+await test('a snapshot measures what the commit holds, without the unstaged edits', async () => {
+  const rootDirectory = await createProjectRendered()
+  await edit(rootDirectory, 'src/a.ts')
+  await writeFile(
+    nodePath.join(rootDirectory, 'src/a.ts'),
+    'far\nmore\nlines\nunstaged\n'
+  )
+  await runStatsPreCommit(await readStats(rootDirectory), later)
+  const snapshot = await readSnapshotFile(
+    nodePath.join(rootDirectory, 'stats/general/data')
+  )
+  const last = snapshot.at(-1)?.snapshot.total
+  assert.equal(last?.file, 2)
+  assert.equal(last.line, 3)
 })

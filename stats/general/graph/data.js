@@ -203,6 +203,7 @@ const raw = [
     },
   },
   {
+    commit: 'f95b19a Move to taut, with async files and Git and a typed page',
     label: '12/25 13:25',
     withTest: {
       bytePerEntry: 529,
@@ -227,6 +228,33 @@ const raw = [
       file: 154,
       line: 3470,
       linePerFile: 22.5,
+    },
+  },
+  {
+    label: '12/25 14:05',
+    withTest: {
+      bytePerEntry: 515,
+      entry: 336,
+      linePerEntry: 16.9,
+      byteAllocated: 843776,
+      byte: 173065,
+      bytePerFile: 870,
+      bytePerLine: 30.5,
+      file: 199,
+      line: 5678,
+      linePerFile: 28.5,
+    },
+    withoutTest: {
+      bytePerEntry: 346,
+      entry: 301,
+      linePerEntry: 11.9,
+      byteAllocated: 679936,
+      byte: 104131,
+      bytePerFile: 635,
+      bytePerLine: 29.1,
+      file: 164,
+      line: 3577,
+      linePerFile: 21.8,
     },
   },
 ]
