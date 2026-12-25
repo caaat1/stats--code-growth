@@ -17,11 +17,12 @@ export async function readProcessOutput({
     ...(cwd !== undefined && { cwd }),
     stdio: ['pipe', 'pipe', 'pipe'],
   })
+  const source = Readable.from([input])
   const [output, detail] = await Promise.all([
     buffer(child.stdout),
     text(child.stderr),
     once(child, 'close'),
-    pipeline(Readable.from([input]), child.stdin),
+    Promise.allSettled([pipeline(source, child.stdin)]),
   ])
   if (child.exitCode !== 0) {
     throw new Error(

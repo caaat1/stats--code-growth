@@ -288,6 +288,8 @@ const raw = [
     },
   },
   {
+    commit:
+      '3436c51 Add init, which writes a config for the folders holding code',
     label: '12/25 14:20',
     withTest: {
       bytePerEntry: 528,
@@ -311,6 +313,33 @@ const raw = [
       bytePerLine: 29,
       file: 184,
       line: 4041,
+      linePerFile: 22,
+    },
+  },
+  {
+    label: '12/25 14:34',
+    withTest: {
+      bytePerEntry: 530,
+      entry: 377,
+      linePerEntry: 17.4,
+      byteAllocated: 946176,
+      byte: 199850,
+      bytePerFile: 892,
+      bytePerLine: 30.5,
+      file: 224,
+      line: 6544,
+      linePerFile: 29.2,
+    },
+    withoutTest: {
+      bytePerEntry: 348,
+      entry: 337,
+      linePerEntry: 12,
+      byteAllocated: 761856,
+      byte: 117314,
+      bytePerFile: 638,
+      bytePerLine: 29,
+      file: 184,
+      line: 4042,
       linePerFile: 22,
     },
   },
