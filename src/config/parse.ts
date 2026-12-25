@@ -1,53 +1,88 @@
-import type { Config } from '../config.js'
+import { readErrorMessage } from '../error/message/read.ts'
+import { message } from '../message.ts'
+import { isRecord } from '../record/is.ts'
+import type { Config } from '../config.ts'
 
-import { configDefault } from './default.js'
+import { configDefault } from './default.ts'
 
-const LIST_KEY = ['exclude', 'include', 'test']
-const STRING_KEY = 'project'
+const KEY_LIST = 'exclude, include, project, test'
 
-function isStringList(value: unknown): boolean {
-  return (
-    Array.isArray(value) &&
-    value.every((each): boolean => typeof each === 'string')
-  )
-}
-
-function parseJson(text: string, path: string): unknown {
+function parseJson(text: string, path: string): Readonly<{ value: unknown }> {
   try {
-    return JSON.parse(text)
+    return { value: JSON.parse(text) }
   } catch (error) {
-    throw new Error(`${path} is not valid JSON: ${(error as Error).message}`, {
-      cause: error,
-    })
+    throw new Error(
+      message.problem.configNotJson(path, readErrorMessage(error)),
+      { cause: error }
+    )
   }
 }
 
-/**
- * A config.json's text as a config, defaults filling what it doesn't say. A
- * key it doesn't know is refused rather than ignored, so a misspelled or
- * stale one can't silently change what gets measured.
- */
+function parseRecord(
+  text: string,
+  path: string
+): Readonly<Record<string, unknown>> {
+  const { value } = parseJson(text, path)
+  if (isRecord(value)) {
+    return value
+  }
+  throw new Error(message.problem.configNotObject(path))
+}
+
+function isStringList(value: unknown): value is readonly string[] {
+  return Array.isArray(value) && value.every((each) => typeof each === 'string')
+}
+
+function parseList(
+  value: unknown,
+  path: string,
+  key: string
+): readonly string[] {
+  if (!isStringList(value)) {
+    throw new Error(message.problem.configNotList(path, key))
+  }
+  return value
+}
+
+function parseString(value: unknown, path: string, key: string): string {
+  if (typeof value !== 'string') {
+    throw new TypeError(message.problem.configNotString(path, key))
+  }
+  return value
+}
+
+function parseEntry(
+  value: unknown,
+  path: string,
+  key: string
+): Partial<Config> {
+  switch (key) {
+    case '$schema': {
+      return {}
+    }
+    case 'exclude': {
+      return { exclude: parseList(value, path, key) }
+    }
+    case 'include': {
+      return { include: parseList(value, path, key) }
+    }
+    case 'project': {
+      return { project: parseString(value, path, key) }
+    }
+    case 'test': {
+      return { test: parseList(value, path, key) }
+    }
+    default: {
+      throw new Error(message.problem.configKeyUnknown(path, key, KEY_LIST))
+    }
+  }
+}
+
 export function parseConfig(text: string, path: string): Config {
-  const value = parseJson(text, path)
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw new Error(`${path} must hold an object`)
+  let config = configDefault
+  const value = parseRecord(text, path)
+  for (const [key, each] of Object.entries(value)) {
+    config = { ...config, ...parseEntry(each, path, key) }
   }
-  const { $schema: _schema, ...rest } = value as Record<string, unknown>
-  for (const [key, each] of Object.entries(rest)) {
-    if (key === STRING_KEY) {
-      if (typeof each !== 'string') {
-        throw new Error(`${path}: "${key}" must be a string`)
-      }
-      continue
-    }
-    if (!LIST_KEY.includes(key)) {
-      throw new Error(
-        `${path}: unknown key "${key}"; it takes ${[...LIST_KEY, STRING_KEY].sort().join(', ')}`
-      )
-    }
-    if (!isStringList(each)) {
-      throw new Error(`${path}: "${key}" must be a list of strings`)
-    }
-  }
-  return { ...configDefault, ...(rest as Partial<Config>) }
+  return config
 }

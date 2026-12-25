@@ -10,7 +10,7 @@ Bytes, lines, files and entries (files plus folders), and the ratios between the
 
 ## Set up
 
-It needs Node 22.17 or later and Git.
+It needs Git and Node 22.20 or later within 22, or 24.8 or later.
 
 ```sh
 npm install --save-dev github:caaat1/stats--code-growth#v0.1.1
@@ -25,7 +25,7 @@ That takes a first snapshot of `src/` and prints the path of the page to open. T
 npx --no-install code-growth pre-commit || true
 ```
 
-The step only acts when a commit stages something measured, stages exactly the files it writes, and never blocks a commit.
+The step only acts when a commit stages something measured, stages exactly the files it writes, and never blocks a commit. It skips while the snapshots folder holds changes you haven't staged, so the page never shows a snapshot the commit lacks.
 
 ## What it keeps in your repo
 
@@ -79,7 +79,7 @@ If your project has Prettier, generated files follow your config, so regeneratin
 ```ts
 import { collectStats, readStats, renderStats } from 'code-growth'
 
-const stats = readStats(process.cwd())
+const stats = await readStats(process.cwd())
 await collectStats(stats, new Date())
 await renderStats(stats)
 ```

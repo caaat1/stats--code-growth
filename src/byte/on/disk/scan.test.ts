@@ -1,19 +1,22 @@
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { mkdir, writeFile } from 'node:fs/promises'
+import nodePath from 'node:path'
 import { test } from 'node:test'
 
-import { createDir } from '../../../../test/helper/dir/create.js'
+import { createDirectory } from '../../../../test/helper/directory/create.ts'
 
-import { scanByteOnDisk } from './scan.js'
+import { scanByteOnDisk } from './scan.ts'
 
-await test('scanByteOnDisk sums the blocks the files really take, in whole 512-byte units', () => {
-  const size = { block: 512, noise: 65536 }
-  const rootDir = createDir({})
-  mkdirSync(join(rootDir, 'src'))
-  writeFileSync(join(rootDir, 'src', 'noise.bin'), randomBytes(size.noise))
-  const byteOnDisk = scanByteOnDisk({ include: ['src'] }, rootDir)
+await test('scanByteOnDisk sums the blocks the files really take, in whole 512-byte units', async () => {
+  const size = { block: 512, noise: 65_536 }
+  const rootDirectory = await createDirectory({})
+  await mkdir(nodePath.join(rootDirectory, 'src'))
+  await writeFile(
+    nodePath.join(rootDirectory, 'src', 'noise.bin'),
+    randomBytes(size.noise)
+  )
+  const byteOnDisk = await scanByteOnDisk({ include: ['src'] }, rootDirectory)
   assert.equal(byteOnDisk % size.block, 0)
   assert.ok(byteOnDisk >= size.noise, String(byteOnDisk))
 })

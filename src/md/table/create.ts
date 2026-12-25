@@ -1,33 +1,47 @@
-import type { MdTableAlignment } from './alignment.js'
+import type { MdTableAlignment } from './alignment.ts'
+
+const MARKER = { left: '', right: ':' }
+
+function measureColumn(
+  row: readonly (readonly string[])[],
+  index: number
+): number {
+  return Math.max(...row.map((each) => each.at(index)?.length ?? 0))
+}
+
+function pad(cell: string, width: number, alignment: MdTableAlignment): string {
+  if (alignment === 'right') {
+    return cell.padStart(width)
+  }
+  return cell.padEnd(width)
+}
+
+function formatRow(cell: readonly string[]): string {
+  return `| ${cell.join(' | ')} |`
+}
 
 export function createMdTable(
-  headers: readonly string[],
-  alignments: readonly MdTableAlignment[],
-  rows: readonly (readonly string[])[]
+  header: readonly string[],
+  alignment: readonly MdTableAlignment[],
+  body: readonly (readonly string[])[]
 ): string {
-  const cols = headers.map((header, i): { right: boolean; width: number } => ({
-    right: alignments.at(i) === 'right',
-    width: Math.max(
-      header.length,
-      ...rows.map((row): number => row.at(i)?.length ?? 0)
-    ),
-  }))
-  const formatRow = (cells: readonly string[]): string =>
-    '| ' +
-    cols
-      .map((col, i): string => {
-        const cell = cells.at(i) ?? ''
-        return col.right ? cell.padStart(col.width) : cell.padEnd(col.width)
-      })
-      .join(' | ') +
-    ' |'
-  const separatorRow =
-    '| ' +
-    cols
-      .map((col): string =>
-        col.right ? '-'.repeat(col.width - 1) + ':' : '-'.repeat(col.width)
+  const column = alignment
+    .entries()
+    .map(([index, each]) => ({
+      alignment: each,
+      index,
+      width: measureColumn([header, ...body], index),
+    }))
+    .toArray()
+  const separator = column.map((each) =>
+    MARKER[each.alignment].padStart(each.width, '-')
+  )
+  const [first = '', ...rest] = [header, ...body].map((row) =>
+    formatRow(
+      column.map((each) =>
+        pad(row.at(each.index) ?? '', each.width, each.alignment)
       )
-      .join(' | ') +
-    ' |'
-  return [formatRow(headers), separatorRow, ...rows.map(formatRow)].join('\n')
+    )
+  )
+  return [first, formatRow(separator), ...rest].join('\n')
 }

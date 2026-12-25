@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { readSnapshotFilenameLabel } from './read.js'
+import { readSnapshotFilenameLabel } from './read.ts'
 
 await test('readSnapshotFilenameLabel formats an ISO-stamped filename as "MM/DD HH:MM"', () => {
   assert.equal(

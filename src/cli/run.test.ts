@@ -1,140 +1,185 @@
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
-import { mock, test } from 'node:test'
+import { readdir } from 'node:fs/promises'
+import nodePath from 'node:path'
+import { test } from 'node:test'
 
-import { createDir } from '../../test/helper/dir/create.js'
-import { createGitRepo } from '../../test/helper/git/repo/create.js'
-import { runGit } from '../git/run.js'
+import { isFileExisting } from '../file/existing/is.ts'
+import { createDirectory } from '../../test/helper/directory/create.ts'
+import { createGitRepository } from '../../test/helper/git/repository/create.ts'
+import { runGit } from '../git/run.ts'
+import { message } from '../message.ts'
 
-import { runCli } from './run.js'
+import { runCli } from './run.ts'
 
-function createProject(): string {
-  return createDir({ 'package.json': '{}', 'src/a.ts': 'x\ny\n' })
+async function createProject(): Promise<string> {
+  return await createDirectory({ 'package.json': '{}', 'src/a.ts': 'x\ny\n' })
 }
 
-// The lines a run prints, and its exit code.
 async function runCapturing(
-  args: readonly string[],
+  argument: readonly string[],
   cwd: string
-): Promise<{ code: number; line: readonly string[] }> {
+): Promise<Readonly<{ code: number; line: readonly string[] }>> {
   const line: string[] = []
-  const capture = (text: unknown): void => {
-    line.push(String(text))
+  function capture(text: string): undefined {
+    line.push(text)
   }
-  const method = [
-    mock.method(console, 'error', capture),
-    mock.method(console, 'info', capture),
-    mock.method(console, 'warn', capture),
-  ]
-  const code = await runCli(args, cwd)
-  for (const each of method) {
-    each.mock.restore()
-  }
+  const code = await runCli(argument, cwd, {
+    line: capture,
+    problem: capture,
+  })
   return { code, line }
 }
 
 await test('a bare run takes a snapshot and renders, printing the page path', async () => {
-  const rootDir = createProject()
-  const { code, line } = await runCapturing([], rootDir)
+  const rootDirectory = await createProject()
+  const { code, line } = await runCapturing([], rootDirectory)
   assert.equal(code, 0)
-  assert.equal(readdirSync(join(rootDir, 'stats/general/data')).length, 1)
-  assert.ok(existsSync(join(rootDir, 'stats/general/graph.html')))
+  const snapshot = await readdir(
+    nodePath.join(rootDirectory, 'stats/general/data')
+  )
+  assert.equal(snapshot.length, 1)
   assert.ok(
-    (line.at(-1) ?? '').includes(join(rootDir, 'stats/general/graph.html'))
+    await isFileExisting(
+      nodePath.join(rootDirectory, 'stats/general/graph.html')
+    )
+  )
+  assert.ok(
+    (line.at(-1) ?? '').includes(
+      nodePath.join(rootDirectory, 'stats/general/graph.html')
+    )
   )
 })
 
 await test('collect only snapshots, and render only renders', async () => {
-  const rootDir = createProject()
-  assert.equal((await runCapturing(['collect'], rootDir)).code, 0)
-  assert.equal(existsSync(join(rootDir, 'stats/general/graph.html')), false)
-  assert.equal((await runCapturing(['render'], rootDir)).code, 0)
-  assert.ok(existsSync(join(rootDir, 'stats/general/graph.html')))
-  assert.equal(readdirSync(join(rootDir, 'stats/general/data')).length, 1)
+  const rootDirectory = await createProject()
+  const collected = await runCapturing(['collect'], rootDirectory)
+  assert.equal(collected.code, 0)
+  assert.equal(
+    await isFileExisting(
+      nodePath.join(rootDirectory, 'stats/general/graph.html')
+    ),
+    false
+  )
+  const rendered = await runCapturing(['render'], rootDirectory)
+  assert.equal(rendered.code, 0)
+  assert.ok(
+    await isFileExisting(
+      nodePath.join(rootDirectory, 'stats/general/graph.html')
+    )
+  )
+  const snapshot = await readdir(
+    nodePath.join(rootDirectory, 'stats/general/data')
+  )
+  assert.equal(snapshot.length, 1)
 })
 
 await test('render without snapshots warns and succeeds', async () => {
-  const { code, line } = await runCapturing(['render'], createProject())
+  const rootDirectory = await createProject()
+  const { code, line } = await runCapturing(['render'], rootDirectory)
   assert.equal(code, 0)
-  assert.ok((line.at(-1) ?? '').includes('nothing to render'))
+  const data = nodePath.join(rootDirectory, 'stats/general/data')
+  assert.deepEqual(line, [message.output.renderEmpty(data)])
 })
 
 await test('check exits 0 when the page matches and 1 with what differs when it does not', async () => {
-  const rootDir = createProject()
-  await runCapturing([], rootDir)
-  assert.equal((await runCapturing(['check'], rootDir)).code, 0)
-  const other = createProject()
+  const rootDirectory = await createProject()
+  await runCapturing([], rootDirectory)
+  const matching = await runCapturing(['check'], rootDirectory)
+  assert.equal(matching.code, 0)
+  const other = await createProject()
   await runCapturing(['collect'], other)
   const { code, line } = await runCapturing(['check'], other)
   assert.equal(code, 1)
-  assert.ok(line.includes('graph/data.js holds 0 snapshot(s), data/ 1'))
+  assert.ok(line.includes(message.drift.graphDataCount(0, 1)))
 })
 
 await test('--dir keeps the stats in another folder', async () => {
-  const rootDir = createProject()
-  await runCapturing(['--dir', 'metric/size'], rootDir)
-  assert.ok(existsSync(join(rootDir, 'metric/size/graph.html')))
-  assert.equal(existsSync(join(rootDir, 'stats')), false)
+  const rootDirectory = await createProject()
+  await runCapturing(['--dir', 'metric/size'], rootDirectory)
+  assert.ok(
+    await isFileExisting(nodePath.join(rootDirectory, 'metric/size/graph.html'))
+  )
+  assert.equal(
+    await isFileExisting(nodePath.join(rootDirectory, 'stats')),
+    false
+  )
 })
 
 await test('help and version print and succeed, a bad command exits 1 with why', async () => {
-  const rootDir = createProject()
-  const help = await runCapturing(['--help'], rootDir)
+  const rootDirectory = await createProject()
+  const help = await runCapturing(['--help'], rootDirectory)
   assert.equal(help.code, 0)
-  assert.ok((help.line[0] ?? '').startsWith('Usage: code-growth'))
-  const version = await runCapturing(['--version'], rootDir)
+  assert.deepEqual(help.line, [message.output.usage()])
+  const version = await runCapturing(['--version'], rootDirectory)
   assert.equal(version.code, 0)
-  assert.match(version.line[0] ?? '', /^\d+\.\d+\.\d+/)
-  const bad = await runCapturing(['nonsense'], rootDir)
+  assert.match(version.line.at(0) ?? '', /^\d+\.\d+\.\d+/v)
+  const bad = await runCapturing(['nonsense'], rootDirectory)
   assert.equal(bad.code, 1)
-  assert.deepEqual(bad.line, ['Unknown command: nonsense'])
+  assert.deepEqual(bad.line, [message.problem.commandUnknown('nonsense')])
 })
 
 await test('a project with nothing to measure exits 1 with why', async () => {
-  const rootDir = createDir({ 'package.json': '{}' })
-  const { code, line } = await runCapturing(['collect'], rootDir)
+  const rootDirectory = await createDirectory({ 'package.json': '{}' })
+  const { code, line } = await runCapturing(['collect'], rootDirectory)
   assert.equal(code, 1)
-  assert.ok((line[0] ?? '').startsWith('No files match include'))
+  assert.deepEqual(line, [
+    message.problem.includeEmpty('["src"]', rootDirectory),
+  ])
 })
 
-await test('pre-commit prints what it did and never blocks, whatever goes wrong', async () => {
-  const rootDir = createGitRepo({ 'package.json': '{}', 'src/a.ts': 'x\n' })
-  runGit(rootDir, 'add', '--', 'src/a.ts')
-  const { code, line } = await runCapturing(['pre-commit'], rootDir)
+await test('pre-commit prints what it did', async () => {
+  const rootDirectory = await createGitRepository({
+    'package.json': '{}',
+    'src/a.ts': 'x\n',
+  })
+  await runGit(rootDirectory, 'add', '--', 'src/a.ts')
+  const { code, line } = await runCapturing(['pre-commit'], rootDirectory)
   assert.equal(code, 0)
-  assert.deepEqual(line, ['Stats snapshot taken and staged.'])
+  assert.deepEqual(line, [message.preCommit.snapshotTaken])
+})
 
-  const notRepo = createProject()
-  const hiccup = await runCapturing(['pre-commit'], notRepo)
+await test('pre-commit never blocks outside a repository', async () => {
+  const notRepository = await createProject()
+  const hiccup = await runCapturing(['pre-commit'], notRepository)
   assert.equal(hiccup.code, 0)
-  assert.ok((hiccup.line[0] ?? '').startsWith('Stats skipped: '))
+  assert.ok(
+    (hiccup.line.at(0) ?? '').startsWith(message.output.statsSkipped(''))
+  )
+})
 
-  const badConfig = createDir({
+await test('pre-commit never blocks on a bad config', async () => {
+  const badConfig = await createDirectory({
     'package.json': '{}',
     'stats/general/config.json': '{ "nonsense": [] }',
   })
   const bad = await runCapturing(['pre-commit'], badConfig)
   assert.equal(bad.code, 0)
-  assert.match(bad.line[0] ?? '', /unknown key "nonsense"/)
+  assert.match(bad.line.at(0) ?? '', /unknown key "nonsense"/v)
 })
 
 await test('a bad config stops every other command, exit 1 with why', async () => {
-  const rootDir = createDir({
+  const rootDirectory = await createDirectory({
     'package.json': '{}',
     'stats/general/config.json': '{ "nonsense": [] }',
   })
-  const { code, line } = await runCapturing([], rootDir)
+  const { code, line } = await runCapturing([], rootDirectory)
   assert.equal(code, 1)
-  assert.match(line[0] ?? '', /unknown key "nonsense"/)
+  assert.match(line.at(0) ?? '', /unknown key "nonsense"/v)
 })
 
 await test('drop refuses an unknown snapshot', async () => {
-  const rootDir = createGitRepo({ 'package.json': '{}', 'src/a.ts': 'x\n' })
+  const rootDirectory = await createGitRepository({
+    'package.json': '{}',
+    'src/a.ts': 'x\n',
+  })
   const { code, line } = await runCapturing(
     ['drop', '2026-01-01T00-00-00.json'],
-    rootDir
+    rootDirectory
   )
   assert.equal(code, 1)
-  assert.ok((line[0] ?? '').startsWith('No such snapshot'))
+  const path = nodePath.join(
+    rootDirectory,
+    'stats/general/data/2026-01-01T00-00-00.json'
+  )
+  assert.deepEqual(line, [message.problem.snapshotUnknown(path)])
 })

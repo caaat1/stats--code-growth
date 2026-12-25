@@ -1,19 +1,17 @@
-import { formatNumber } from '../number/format.js'
+import { formatNumber } from '../number/format.ts'
 
-const TREND = {
-  down: { arrow: '▼', sign: '−' },
-  up: { arrow: '▲', sign: '+' },
-} as const
+import { readTrendDirection } from './direction/read.ts'
 
-/** The change from a previous value, blank when equal or unknown. */
 export function formatTrend(
   current: number,
-  previous: number | undefined,
+  previous = current,
   decimals = 0
 ): string {
-  if (previous === undefined || current === previous) {
+  const difference = current - previous
+  const direction = readTrendDirection(difference)
+  if (direction === undefined) {
     return ''
   }
-  const { arrow, sign } = current > previous ? TREND.up : TREND.down
-  return `${sign}${formatNumber(Math.abs(current - previous), decimals)} ${arrow}`
+  const { arrow, sign } = direction
+  return `${sign}${formatNumber(Math.abs(difference), decimals)} ${arrow}`
 }

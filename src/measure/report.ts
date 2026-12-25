@@ -1,35 +1,42 @@
-import type { Measure } from '../measure.js'
-import { formatNumber } from '../number/format.js'
-import { ratioDecimal } from '../ratio/decimal.js'
-import { readTotalAverage } from '../total/average/read.js'
+import type { Measure } from '../measure.ts'
+import { message } from '../message.ts'
+import { formatNumber } from '../number/format.ts'
+import { ratioDecimal } from '../ratio/decimal.ts'
+import { readTotalAverage } from '../total/average/read.ts'
+import type { Total } from '../total.ts'
+
+function describeCount(total: Total): Readonly<{
+  byte: string
+  entry: string
+  file: string
+  line: string
+}> {
+  return {
+    byte: formatNumber(total.byte),
+    entry: formatNumber(total.file + (total.directory ?? 0)),
+    file: formatNumber(total.file),
+    line: formatNumber(total.line),
+  }
+}
 
 export function reportMeasure(
   project: string,
   { test, total }: Measure,
   byteOnDisk: number
-): void {
+): string {
   const { byte, line } = readTotalAverage(total)
-  console.info(`${project} stats`)
-  console.info(
-    `total
-    byte ${formatNumber(total.byte)},
-    byte allocated (nominal 4 KiB) ${formatNumber(total.byteAllocated ?? 0)},
-    byte on this disk ${formatNumber(byteOnDisk)} (this checkout only, never stored),
-    line ${formatNumber(total.line)},
-    file ${formatNumber(total.file)},
-    entry ${formatNumber(total.file + (total.directory ?? 0))}`
-  )
-  console.info(
-    `of which tests
-    byte ${formatNumber(test.byte)},
-    line ${formatNumber(test.line)},
-    file ${formatNumber(test.file)},
-    entry ${formatNumber(test.file + (test.directory ?? 0))}`
-  )
-  console.info(
-    `average
-    byte/line ${formatNumber(byte.per.line, ratioDecimal.bytePerLine)},
-    byte/file ${formatNumber(byte.per.file, ratioDecimal.byte)},
-    line/file ${formatNumber(line.per.file, ratioDecimal.line)}`
-  )
+  return [
+    message.report.heading(project),
+    message.report.total({
+      ...describeCount(total),
+      byteAllocated: formatNumber(total.byteAllocated ?? 0),
+      byteOnDisk: formatNumber(byteOnDisk),
+    }),
+    message.report.test(describeCount(test)),
+    message.report.average({
+      bytePerFile: formatNumber(byte.per.file, ratioDecimal.byte),
+      bytePerLine: formatNumber(byte.per.line, ratioDecimal.bytePerLine),
+      linePerFile: formatNumber(line.per.file, ratioDecimal.line),
+    }),
+  ].join('\n')
 }

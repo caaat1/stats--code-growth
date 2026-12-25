@@ -1,29 +1,46 @@
 import assert from 'node:assert/strict'
-import { join } from 'node:path'
+import nodePath from 'node:path'
 import { test } from 'node:test'
 
-import { createDir } from '../../../test/helper/dir/create.js'
-import type { Snapshot } from '../../snapshot.js'
+import { createDirectory } from '../../../test/helper/directory/create.ts'
+import { message } from '../../message.ts'
+import type { Snapshot } from '../../snapshot.ts'
 
-import { readSnapshotFile } from './read.js'
+import { readSnapshotFile } from './read.ts'
 
 const snapshot: Snapshot = {
-  total: { byte: 85945, line: 2049, file: 120 },
+  total: { byte: 85_945, file: 120, line: 2049 },
 }
 
-await test('readSnapshotFile returns no snapshots for a missing data dir', () => {
-  assert.deepEqual(readSnapshotFile(join(createDir({}), 'data')), [])
+await test('readSnapshotFile returns no snapshots for a missing data directory', async () => {
+  const rootDirectory = await createDirectory({})
+  assert.deepEqual(
+    await readSnapshotFile(nodePath.join(rootDirectory, 'data')),
+    []
+  )
 })
 
-await test('readSnapshotFile reads the JSON files in filename order', () => {
-  const rootDir = createDir({
-    '2026-09-28T10-00-00.json': JSON.stringify(snapshot),
+await test('readSnapshotFile reads the JSON files in filename order', async () => {
+  const rootDirectory = await createDirectory({
     '2026-09-27T10-00-00.json': JSON.stringify(snapshot),
+    '2026-09-28T10-00-00.json': JSON.stringify(snapshot),
     'notes.txt': 'not a snapshot',
   })
+  const found = await readSnapshotFile(rootDirectory)
   assert.deepEqual(
-    readSnapshotFile(rootDir).map(({ filename }) => filename),
+    found.map(({ filename }) => filename),
     ['2026-09-27T10-00-00.json', '2026-09-28T10-00-00.json']
   )
-  assert.deepEqual(readSnapshotFile(rootDir)[0]?.snapshot, snapshot)
+  assert.deepEqual(found.at(0)?.snapshot, snapshot)
+})
+
+await test('readSnapshotFile refuses a file that is not a snapshot', async () => {
+  const rootDirectory = await createDirectory({
+    'a.json': '{ "total": { "byte": 1 } }',
+  })
+  await assert.rejects(readSnapshotFile(rootDirectory), {
+    message: message.problem.snapshotMalformed(
+      nodePath.join(rootDirectory, 'a.json')
+    ),
+  })
 })

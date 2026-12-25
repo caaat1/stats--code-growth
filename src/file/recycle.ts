@@ -1,10 +1,15 @@
-import { execFileSync } from 'node:child_process'
+import { runProcess } from '../process/run.ts'
 
-/** Moves a file to the Windows Recycle Bin. */
-export function recycleFile(path: string): void {
-  execFileSync('powershell.exe', [
-    '-NoProfile',
-    '-Command',
-    `Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile('${path.replaceAll("'", "''")}', 'OnlyErrorDialogs', 'SendToRecycleBin')`,
-  ])
+export async function recycleFile(path: string): Promise<undefined> {
+  const quoted = `'${path.replaceAll("'", "''")}'`
+  await runProcess({
+    argument: [
+      '-NoProfile',
+      '-Command',
+      'Add-Type -AssemblyName Microsoft.VisualBasic; ' +
+        '[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile(' +
+        `${quoted}, 'OnlyErrorDialogs', 'SendToRecycleBin')`,
+    ],
+    command: 'powershell.exe',
+  })
 }

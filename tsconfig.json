@@ -1,9 +1,46 @@
 {
-  // A solution: the editor finds each file's program among the references,
-  // the package first, and a test (beside its entity, *.test.ts) with it.
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.src.json" },
-    { "path": "./tsconfig.test.json" }
+  "compilerOptions": {
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "erasableSyntaxOnly": true,
+    "exactOptionalPropertyTypes": true,
+    "forceConsistentCasingInFileNames": true,
+    "lib": ["DOM", "DOM.Iterable", "ES2024", "ES2025.Iterator", "ESNext.Array"],
+    "module": "NodeNext",
+    "moduleDetection": "force",
+    "moduleResolution": "NodeNext",
+    "noEmit": true,
+    "noErrorTruncation": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "noUncheckedSideEffectImports": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "resolveJsonModule": true,
+    "rewriteRelativeImportExtensions": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2024",
+    "types": ["node"],
+    "verbatimModuleSyntax": true
+  },
+  "exclude": [
+    "**/&*",
+    "**/-*",
+    "**/.temp",
+    "**/.tmp",
+    "**/scratch",
+    "**/temp",
+    "**/tmp",
+    "node_modules"
+  ],
+  "include": [
+    ".vscode/settings/workbench.colorCustomizations.ts",
+    "eslint.config.ts",
+    "src",
+    "test"
   ]
 }

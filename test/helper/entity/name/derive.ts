@@ -1,33 +1,27 @@
-function capital(word: string): string {
-  return `${word.charAt(0).toUpperCase()}${word.slice(1)}`
+function capitalize(word: string): string {
+  return `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`
 }
 
-/**
- * The words a path gives a name, from the general to the specific: every
- * folder and the file's own name below `src/`, parentheses stripped, letter
- * indexes (a single uppercase letter) dropped.
- */
+function joinPascal(word: readonly string[]): string {
+  return word.map((each) => capitalize(each)).join('')
+}
+
 function readWord(path: string): readonly string[] {
   return path
-    .replace(/^src\//, '')
-    .replace(/\.ts$/, '')
+    .replace(/^src\//v, '')
+    .replace(/\.ts$/v, '')
     .split('/')
-    .filter((each) => !/^[A-Z]$/.test(each))
-    .map((each) => each.replace(/^\((.*)\)$/, '$1'))
+    .filter((each) => !/^[A-Z]$/v.test(each))
+    .map((each) => each.replaceAll(/[\(\)]/gv, ''))
 }
 
-/**
- * The name a path gives an entity of a kind: an interface or a type in
- * PascalCase, a constant in camelCase, a function leading with its verb, the
- * path's last word (`total/subtract.ts` gives `subtractTotal`).
- */
 export function deriveEntityName(kind: string, path: string): string {
   const word = readWord(path)
   if (kind === 'function') {
-    return `${word.at(-1) ?? ''}${word.slice(0, -1).map(capital).join('')}`
+    return `${word.at(-1) ?? ''}${joinPascal(word.slice(0, -1))}`
   }
-  const pascal = word.map(capital).join('')
-  return kind === 'const'
-    ? `${pascal.charAt(0).toLowerCase()}${pascal.slice(1)}`
-    : pascal
+  if (kind === 'const') {
+    return `${word.at(0) ?? ''}${joinPascal(word.slice(1))}`
+  }
+  return joinPascal(word)
 }

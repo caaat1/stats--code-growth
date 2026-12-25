@@ -1,13 +1,13 @@
-import { join } from 'node:path'
+import nodePath from 'node:path'
 
-import type { StatsPath } from '../path.js'
+import type { StatsPath } from '../path.ts'
 
-export function createStatsPath(dir: string): StatsPath {
+export function createStatsPath(directory: string): StatsPath {
   return {
-    config: join(dir, 'config.json'),
-    data: join(dir, 'data'),
-    dir,
-    graphData: join(dir, 'graph', 'data.js'),
-    latestMd: join(dir, 'latest.md'),
+    config: nodePath.join(directory, 'config.json'),
+    data: nodePath.join(directory, 'data'),
+    directory,
+    graphData: nodePath.join(directory, 'graph', 'data.js'),
+    latestMd: nodePath.join(directory, 'latest.md'),
   }
 }

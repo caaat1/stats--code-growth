@@ -1,26 +1,27 @@
-import type { GraphEntry } from '../../entry.js'
+import { isDeepStrictEqual } from 'node:util'
 
-function stringifyWithoutCommit(entry: unknown): string {
-  const { commit: _commit, ...rest } = entry as Record<string, unknown>
-  return JSON.stringify(rest)
+import { message } from '../../../message.ts'
+import { isRecord } from '../../../record/is.ts'
+import type { GraphEntry } from '../../entry.ts'
+
+function isSamePoint(written: unknown, expected: GraphEntry): boolean {
+  if (!isRecord(written)) {
+    return false
+  }
+  const point = structuredClone({ ...written, commit: undefined })
+  return isDeepStrictEqual(point, { ...expected, commit: undefined })
 }
 
-/**
- * How the points in graph/data.js differ from the snapshots'. The commit
- * stays aside: it's asked from git only when rendering.
- */
 export function findGraphDataDrift(
   written: readonly unknown[],
   expected: readonly GraphEntry[]
 ): string[] {
   if (written.length !== expected.length) {
-    return [
-      `graph/data.js holds ${written.length} snapshot(s), data/ ${expected.length}`,
-    ]
+    return [message.drift.graphDataCount(written.length, expected.length)]
   }
-  return expected.flatMap((entry, index): string[] =>
-    stringifyWithoutCommit(written.at(index)) === stringifyWithoutCommit(entry)
-      ? []
-      : [`graph/data.js differs from data/ at ${entry.t}`]
-  )
+  return expected
+    .entries()
+    .filter(([index, entry]) => !isSamePoint(written.at(index), entry))
+    .map(([, entry]) => message.drift.graphDataAt(entry.label))
+    .toArray()
 }

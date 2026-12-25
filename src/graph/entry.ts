@@ -1,9 +1,8 @@
-import type { GraphTally } from './tally.js'
+import type { GraphTally } from './tally.ts'
 
-export interface GraphEntry {
-  commit: string | null
-  t: string
+export type GraphEntry = Readonly<{
+  commit?: string
+  label: string
   withTest: GraphTally
-  /** null for a snapshot that holds no tally of its tests. */
-  withoutTest: GraphTally | null
-}
+  withoutTest?: GraphTally
+}>

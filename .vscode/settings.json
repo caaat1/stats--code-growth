@@ -1,5 +1,4 @@
 {
-  // Projected from .vscode/settings/workbench.colorCustomizations.hwb.jsonc — edit there or via the vsc-palette skill
   "workbench.colorCustomizations": {
     "editorGroupHeader.border": "#1f2813ff",
     "editorGroupHeader.noTabsBackground": "#1f2813ff",

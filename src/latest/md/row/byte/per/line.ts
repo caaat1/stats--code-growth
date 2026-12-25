@@ -1,6 +1,6 @@
-import { ratioDecimal } from '../../../../../ratio/decimal.js'
-import { readTotalAverage } from '../../../../../total/average/read.js'
-import type { LatestMdRow } from '../../../row.js'
+import { ratioDecimal } from '../../../../../ratio/decimal.ts'
+import { readTotalAverage } from '../../../../../total/average/read.ts'
+import type { LatestMdRow } from '../../../row.ts'
 
 export const latestMdRowBytePerLine: readonly LatestMdRow[] = [
   {

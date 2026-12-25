@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import nodePath from 'node:path'
 import { test } from 'node:test'
 
-import { findProjectRootDir } from '../project/root/dir/find.js'
+import { message } from '../message.ts'
+import { findProjectRootDirectory } from '../project/root/directory/find.ts'
+import { isRecord } from '../record/is.ts'
 
-import { configDefault } from './default.js'
-import { parseConfig } from './parse.js'
+import { configDefault } from './default.ts'
+import { parseConfig } from './parse.ts'
 
 const path = 'stats/general/config.json'
 
@@ -20,55 +22,54 @@ await test('parseConfig fills what the file does not say from the defaults, and 
 })
 
 await test('parseConfig refuses a key it does not know, naming the ones it takes', () => {
-  assert.throws(
-    () => parseConfig('{ "includes": ["src"] }', path),
-    /stats\/general\/config\.json: unknown key "includes"; it takes exclude, include, project, test/
-  )
+  assert.throws(() => parseConfig('{ "includes": ["src"] }', path), {
+    message: message.problem.configKeyUnknown(
+      path,
+      'includes',
+      'exclude, include, project, test'
+    ),
+  })
 })
 
 await test('parseConfig refuses a value that is not a list of strings', () => {
-  assert.throws(
-    () => parseConfig('{ "include": "src" }', path),
-    /"include" must be a list of strings/
-  )
-  assert.throws(
-    () => parseConfig('{ "test": [1] }', path),
-    /"test" must be a list of strings/
-  )
+  assert.throws(() => parseConfig('{ "include": "src" }', path), {
+    message: message.problem.configNotList(path, 'include'),
+  })
+  assert.throws(() => parseConfig('{ "test": [1] }', path), {
+    message: message.problem.configNotList(path, 'test'),
+  })
 })
 
 await test('parseConfig takes a project name, and refuses one that is not a string', () => {
   assert.equal(parseConfig('{ "project": "x" }', path).project, 'x')
   assert.equal(parseConfig('{}', path).project, undefined)
-  assert.throws(
-    () => parseConfig('{ "project": ["x"] }', path),
-    /"project" must be a string/
-  )
+  assert.throws(() => parseConfig('{ "project": ["x"] }', path), {
+    message: message.problem.configNotString(path, 'project'),
+  })
 })
 
 await test('parseConfig refuses a file that is not a JSON object', () => {
-  assert.throws(() => parseConfig('{ oops', path), /is not valid JSON/)
+  assert.throws(() => parseConfig('{ oops', path), /is not valid JSON/v)
   for (const text of ['[]', '1', 'null']) {
-    assert.throws(() => parseConfig(text, path), /must hold an object/)
+    assert.throws(() => parseConfig(text, path), {
+      message: message.problem.configNotObject(path),
+    })
   }
 })
 
-await test('the shipped schema describes the same keys parseConfig takes', () => {
-  const schema = JSON.parse(
-    readFileSync(
-      join(findProjectRootDir(import.meta.dirname), 'schema', 'config.json'),
-      'utf-8'
-    )
-  ) as { additionalProperties: boolean; properties: object }
-  assert.equal(schema.additionalProperties, false)
-  assert.deepEqual(Object.keys(schema.properties).sort(), [
-    '$schema',
-    'exclude',
-    'include',
-    'project',
-    'test',
-  ])
-  for (const each of Object.keys(configDefault)) {
-    assert.ok(Object.keys(schema.properties).includes(each), each)
-  }
+await test('the shipped schema describes the same keys parseConfig takes', async () => {
+  const rootDirectory = await findProjectRootDirectory(import.meta.dirname)
+  const text = await readFile(
+    nodePath.join(rootDirectory, 'schema/config.json'),
+    'utf8'
+  )
+  const schema: unknown = JSON.parse(text)
+  assert.ok(isRecord(schema) && isRecord(schema['properties']))
+  assert.equal(schema['additionalProperties'], false)
+  const key = new Set(Object.keys(schema['properties']))
+  assert.deepEqual(
+    key,
+    new Set(['$schema', 'exclude', 'include', 'project', 'test'])
+  )
+  assert.ok(Object.keys(configDefault).every((each) => key.has(each)))
 })

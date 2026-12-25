@@ -1,21 +1,16 @@
-import { posix } from 'node:path'
+import nodePath from 'node:path'
 
-const PATH_SEPARATOR = /[/\\]/
+const PATH_SEPARATOR = /[\/\\]/v
 
-/**
- * Whether the entry at a path from the project root (either separator) is a
- * test: its path, or the path of a folder holding it, matches one of the
- * test patterns.
- */
 export function isConfigTestPath(
   test: readonly string[],
   path: string
 ): boolean {
   const segment = path.split(PATH_SEPARATOR)
-  return segment.some((_, index): boolean => {
+  return segment.keys().some((index) => {
     const folderOrSelf = segment.slice(0, index + 1).join('/')
-    return test.some((pattern): boolean =>
-      posix.matchesGlob(folderOrSelf, pattern)
+    return test.some((pattern) =>
+      nodePath.posix.matchesGlob(folderOrSelf, pattern)
     )
   })
 }

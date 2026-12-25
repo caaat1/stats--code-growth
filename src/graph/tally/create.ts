@@ -1,29 +1,35 @@
-import { ratioDecimal } from '../../ratio/decimal.js'
-import { divideRatio } from '../../ratio/divide.js'
-import { readTotalAverage } from '../../total/average/read.js'
-import { readTotalEntry } from '../../total/entry/read.js'
-import type { Total } from '../../total.js'
-import type { GraphTally } from '../tally.js'
+import { ratioDecimal } from '../../ratio/decimal.ts'
+import { divideRatio } from '../../ratio/divide.ts'
+import { readTotalAverage } from '../../total/average/read.ts'
+import { readTotalEntry } from '../../total/entry/read.ts'
+import type { Total } from '../../total.ts'
+import type { GraphTally } from '../tally.ts'
+
+type EntryTally = Pick<GraphTally, 'bytePerEntry' | 'entry' | 'linePerEntry'>
+
+function createEntryTally(total: Total): EntryTally {
+  const entry = readTotalEntry(total)
+  if (entry === undefined) {
+    return {}
+  }
+  return {
+    bytePerEntry: divideRatio(total.byte, entry, ratioDecimal.byte),
+    entry,
+    linePerEntry: divideRatio(total.line, entry, ratioDecimal.line),
+  }
+}
 
 export function createGraphTally(total: Total): GraphTally {
   const { byte, line } = readTotalAverage(total)
-  const entries = readTotalEntry(total) ?? null
+  const { byteAllocated } = total
   return {
-    files: total.file,
-    entries,
-    lines: total.line,
-    bytes: total.byte,
-    bytesAllocated: total.byteAllocated ?? null,
-    bpf: byte.per.file,
-    bpl: byte.per.line,
-    bpe:
-      entries === null
-        ? null
-        : divideRatio(total.byte, entries, ratioDecimal.byte),
-    lpf: line.per.file,
-    lpe:
-      entries === null
-        ? null
-        : divideRatio(total.line, entries, ratioDecimal.line),
+    ...createEntryTally(total),
+    ...(byteAllocated !== undefined && { byteAllocated }),
+    byte: total.byte,
+    bytePerFile: byte.per.file,
+    bytePerLine: byte.per.line,
+    file: total.file,
+    line: total.line,
+    linePerFile: line.per.file,
   }
 }

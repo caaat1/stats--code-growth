@@ -1,6 +1,6 @@
-import type { Snapshot } from '../snapshot.js'
+import type { Snapshot } from '../snapshot.ts'
 
-export interface SnapshotFile {
+export type SnapshotFile = Readonly<{
   filename: string
   snapshot: Snapshot
-}
+}>

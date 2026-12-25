@@ -1,23 +1,23 @@
 import assert from 'node:assert/strict'
-import { chmodSync, readdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { chmod, readdir, writeFile } from 'node:fs/promises'
+import nodePath from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 
-import { createGitRepo } from '../../../../test/helper/git/repo/create.js'
-import { runGit } from '../../../git/run.js'
-import { findProjectRootDir } from '../../../project/root/dir/find.js'
-import { collectStats } from '../../collect.js'
-import { readStats } from '../../read.js'
-import { renderStats } from '../../render.js'
+import { createGitRepository } from '../../../../test/helper/git/repository/create.ts'
+import { runGit } from '../../../git/run.ts'
+import { message } from '../../../message.ts'
+import { findProjectRootDirectory } from '../../../project/root/directory/find.ts'
+import { collectStats } from '../../collect.ts'
+import { readStats } from '../../read.ts'
+import { renderStats } from '../../render.ts'
 
-import { runStatsPreCommit } from './run.js'
+import { runStatsPreCommit } from './run.ts'
 
 const date = new Date('2026-09-27T15:12:31Z')
 
-// A project with a first commit holding its source and nothing else.
-function createProject(config = '{}'): string {
-  const rootDir = createGitRepo({
+async function createProject(config = '{}'): Promise<string> {
+  const rootDirectory = await createGitRepository({
     'README.md': 'x\n',
     'lib/a.ts': 'x\n',
     'package.json': '{}\n',
@@ -25,44 +25,42 @@ function createProject(config = '{}'): string {
     'src/skip/a.ts': 'x\n',
     'stats/general/config.json': config,
   })
-  runGit(rootDir, 'add', '--all')
-  runGit(rootDir, 'commit', '--quiet', '-m', 'First')
-  return rootDir
+  await runGit(rootDirectory, 'add', '--all')
+  await runGit(rootDirectory, 'commit', '--quiet', '-m', 'First')
+  return rootDirectory
 }
 
-// A project whose first commit holds rendered stats too.
 async function createProjectRendered(): Promise<string> {
-  const rootDir = createProject()
-  const stats = readStats(rootDir)
+  const rootDirectory = await createProject()
+  const stats = await readStats(rootDirectory)
   await collectStats(stats, date)
   await renderStats(stats)
-  runGit(rootDir, 'add', '--all')
-  runGit(rootDir, 'commit', '--quiet', '-m', 'Add the stats')
-  return rootDir
+  await runGit(rootDirectory, 'add', '--all')
+  await runGit(rootDirectory, 'commit', '--quiet', '-m', 'Add the stats')
+  return rootDirectory
 }
 
-function edit(rootDir: string, path: string): void {
-  writeFileSync(join(rootDir, path), 'x\ny\n')
-  runGit(rootDir, 'add', '--', path)
+async function edit(rootDirectory: string, path: string): Promise<undefined> {
+  await writeFile(nodePath.join(rootDirectory, path), 'x\ny\n')
+  await runGit(rootDirectory, 'add', '--', path)
 }
 
-function readStaged(rootDir: string): string[] {
-  return runGit(rootDir, 'diff', '--cached', '--name-only')
-    .split('\n')
-    .filter((each) => each !== '')
+async function readStaged(rootDirectory: string): Promise<string[]> {
+  const staged = await runGit(rootDirectory, 'diff', '--cached', '--name-only')
+  return staged.split('\n').filter((each) => each !== '')
 }
 
 const later = new Date('2026-09-28T15:12:31Z')
 
-await test('a commit staging what is measured gets a snapshot and the generated files staged, and nothing else', async () => {
-  const rootDir = await createProjectRendered()
-  edit(rootDir, 'src/a.ts')
-  writeFileSync(join(rootDir, 'README.md'), 'unstaged\n')
+await test('staging what is measured stages a snapshot and the generated files, nothing else', async () => {
+  const rootDirectory = await createProjectRendered()
+  await edit(rootDirectory, 'src/a.ts')
+  await writeFile(nodePath.join(rootDirectory, 'README.md'), 'unstaged\n')
   assert.equal(
-    await runStatsPreCommit(readStats(rootDir), later),
-    'Stats snapshot taken and staged.'
+    await runStatsPreCommit(await readStats(rootDirectory), later),
+    message.preCommit.snapshotTaken
   )
-  assert.deepEqual(readStaged(rootDir), [
+  assert.deepEqual(await readStaged(rootDirectory), [
     'src/a.ts',
     'stats/general/data/2026-09-28T15-12-31.json',
     'stats/general/graph/data.js',
@@ -71,10 +69,10 @@ await test('a commit staging what is measured gets a snapshot and the generated 
 })
 
 await test('the first snapshot stages the page along with it', async () => {
-  const rootDir = createProject()
-  edit(rootDir, 'src/a.ts')
-  await runStatsPreCommit(readStats(rootDir), later)
-  assert.deepEqual(readStaged(rootDir), [
+  const rootDirectory = await createProject()
+  await edit(rootDirectory, 'src/a.ts')
+  await runStatsPreCommit(await readStats(rootDirectory), later)
+  assert.deepEqual(await readStaged(rootDirectory), [
     'src/a.ts',
     'stats/general/data/2026-09-28T15-12-31.json',
     'stats/general/graph.html',
@@ -85,69 +83,67 @@ await test('the first snapshot stages the page along with it', async () => {
 })
 
 await test('what counts as measured comes from the config, not from a fixed src folder', async () => {
-  const rootDir = createProject('{ "include": ["lib"] }')
-  edit(rootDir, 'src/a.ts')
-  assert.match(
-    await runStatsPreCommit(readStats(rootDir), later),
-    /stats snapshot skipped/
-  )
-  edit(rootDir, 'lib/a.ts')
+  const rootDirectory = await createProject('{ "include": ["lib"] }')
+  await edit(rootDirectory, 'src/a.ts')
   assert.equal(
-    await runStatsPreCommit(readStats(rootDir), later),
-    'Stats snapshot taken and staged.'
+    await runStatsPreCommit(await readStats(rootDirectory), later),
+    message.preCommit.nothingStaged
+  )
+  await edit(rootDirectory, 'lib/a.ts')
+  assert.equal(
+    await runStatsPreCommit(await readStats(rootDirectory), later),
+    message.preCommit.snapshotTaken
   )
 })
 
 await test('a staged file the config excludes takes no snapshot', async () => {
-  const rootDir = createProject('{ "exclude": ["src/skip"] }')
-  edit(rootDir, 'src/skip/a.ts')
-  assert.match(
-    await runStatsPreCommit(readStats(rootDir), later),
-    /stats snapshot skipped/
+  const rootDirectory = await createProject('{ "exclude": ["src/skip"] }')
+  await edit(rootDirectory, 'src/skip/a.ts')
+  assert.equal(
+    await runStatsPreCommit(await readStats(rootDirectory), later),
+    message.preCommit.nothingStaged
   )
-  assert.deepEqual(readStaged(rootDir), ['src/skip/a.ts'])
+  assert.deepEqual(await readStaged(rootDirectory), ['src/skip/a.ts'])
 })
 
 await test('a staged deletion of a measured file takes a snapshot', async () => {
-  const rootDir = await createProjectRendered()
-  runGit(rootDir, 'rm', '--quiet', '--', 'src/a.ts')
+  const rootDirectory = await createProjectRendered()
+  await runGit(rootDirectory, 'rm', '--quiet', '--', 'src/a.ts')
   assert.equal(
-    await runStatsPreCommit(readStats(rootDir), later),
-    'Stats snapshot taken and staged.'
+    await runStatsPreCommit(await readStats(rootDirectory), later),
+    message.preCommit.snapshotTaken
   )
 })
 
 await test('moving a file out of what is measured takes a snapshot', async () => {
-  const rootDir = await createProjectRendered()
-  runGit(rootDir, 'mv', '--', 'src/a.ts', 'moved.ts')
+  const rootDirectory = await createProjectRendered()
+  await runGit(rootDirectory, 'mv', '--', 'src/a.ts', 'moved.ts')
   assert.equal(
-    await runStatsPreCommit(readStats(rootDir), later),
-    'Stats snapshot taken and staged.'
+    await runStatsPreCommit(await readStats(rootDirectory), later),
+    message.preCommit.snapshotTaken
   )
 })
 
 await test('a commit staging nothing measured takes no snapshot', async () => {
-  const rootDir = createProject()
-  edit(rootDir, 'README.md')
+  const rootDirectory = await createProject()
+  await edit(rootDirectory, 'README.md')
   assert.equal(
-    await runStatsPreCommit(readStats(rootDir), later),
-    'No staged measured or snapshot changes: stats snapshot skipped.'
+    await runStatsPreCommit(await readStats(rootDirectory), later),
+    message.preCommit.nothingStaged
   )
-  assert.equal(
-    readdirSync(join(rootDir, 'stats/general')).includes('data'),
-    false
-  )
+  const folder = await readdir(nodePath.join(rootDirectory, 'stats/general'))
+  assert.equal(folder.includes('data'), false)
 })
 
 await test('a commit only removing a snapshot re-renders from what is left', async () => {
-  const rootDir = await createProjectRendered()
-  const stats = readStats(rootDir)
+  const rootDirectory = await createProjectRendered()
+  const stats = await readStats(rootDirectory)
   await collectStats(stats, later)
   await renderStats(stats)
-  runGit(rootDir, 'add', '--all')
-  runGit(rootDir, 'commit', '--quiet', '-m', 'Second snapshot')
-  runGit(
-    rootDir,
+  await runGit(rootDirectory, 'add', '--all')
+  await runGit(rootDirectory, 'commit', '--quiet', '-m', 'Second snapshot')
+  await runGit(
+    rootDirectory,
     'rm',
     '--quiet',
     '--',
@@ -155,67 +151,103 @@ await test('a commit only removing a snapshot re-renders from what is left', asy
   )
   assert.equal(
     await runStatsPreCommit(stats, new Date('2026-09-29T15:12:31Z')),
-    'Stats re-rendered from the staged snapshots.'
+    message.preCommit.rendered
   )
-  assert.deepEqual(readStaged(rootDir), [
+  assert.deepEqual(await readStaged(rootDirectory), [
     'stats/general/data/2026-09-28T15-12-31.json',
     'stats/general/graph/data.js',
     'stats/general/latest.md',
   ])
 })
 
-await test('an unstaged change or an untracked snapshot in the data folder skips the step', async () => {
-  const skip =
-    'Stats skipped: stage or restore the snapshot changes in stats/general/data first.'
-  const rootDir = await createProjectRendered()
-  edit(rootDir, 'src/a.ts')
-  const stats = readStats(rootDir)
-  const snapshot = join(rootDir, 'stats/general/data/2026-09-30T15-12-31.json')
-  writeFileSync(snapshot, '{ "total": { "byte": 1, "file": 1, "line": 1 } }\n')
-  assert.equal(await runStatsPreCommit(stats, later), skip)
-  assert.deepEqual(readStaged(rootDir), ['src/a.ts'])
+const skip = message.preCommit.snapshotUnstaged('stats/general/data')
 
-  const other = await createProjectRendered()
-  edit(other, 'src/a.ts')
-  writeFileSync(
-    join(other, 'stats/general/data/2026-09-27T15-12-31.json'),
-    '{ "total": { "byte": 2, "file": 1, "line": 1 } }\n'
+await test('an untracked snapshot in the data folder skips the step', async () => {
+  const rootDirectory = await createProjectRendered()
+  await edit(rootDirectory, 'src/a.ts')
+  const stats = await readStats(rootDirectory)
+  const snapshot = nodePath.join(
+    rootDirectory,
+    'stats/general/data/2026-09-30T15-12-31.json'
   )
-  assert.equal(await runStatsPreCommit(readStats(other), later), skip)
+  await writeFile(
+    snapshot,
+    '{ "total": { "byte": 1, "file": 1, "line": 1 } }\n'
+  )
+  assert.equal(await runStatsPreCommit(stats, later), skip)
+  assert.deepEqual(await readStaged(rootDirectory), ['src/a.ts'])
 })
 
-await test('as a real pre-commit hook it puts the snapshot in the very commit, and a commit -a too', () => {
-  const rootDir = createProject()
-  const packageRootDir = findProjectRootDir(import.meta.dirname)
-  const hook = join(rootDir, '.git', 'hooks', 'pre-commit')
-  const node = process.execPath.split('\\').join('/')
-  const loader = pathToFileURL(
-    join(packageRootDir, 'node_modules', 'tsx', 'dist', 'loader.mjs')
-  ).href
-  const cli = join(packageRootDir, 'src', 'cli.ts').split('\\').join('/')
-  // The test runner's tsx hands its children a tsconfig path relative to the
-  // package, and the hook runs from the temporary project.
-  const tsconfig = join(packageRootDir, 'tsconfig.test.json')
-    .split('\\')
-    .join('/')
-  writeFileSync(
+await test('an unstaged change in the data folder skips the step', async () => {
+  const other = await createProjectRendered()
+  await edit(other, 'src/a.ts')
+  await writeFile(
+    nodePath.join(other, 'stats/general/data/2026-09-27T15-12-31.json'),
+    '{ "total": { "byte": 2, "file": 1, "line": 1 } }\n'
+  )
+  assert.equal(await runStatsPreCommit(await readStats(other), later), skip)
+})
+
+async function installHook(rootDirectory: string): Promise<undefined> {
+  const packageRootDirectory = await findProjectRootDirectory(
+    import.meta.dirname
+  )
+  const hook = nodePath.join(rootDirectory, '.git', 'hooks', 'pre-commit')
+  const node = process.execPath.replaceAll('\\', '/')
+  const { href: loader } = pathToFileURL(
+    nodePath.join(
+      packageRootDirectory,
+      'node_modules',
+      'tsx',
+      'dist',
+      'loader.mjs'
+    )
+  )
+  const cli = nodePath
+    .join(packageRootDirectory, 'src', 'cli.ts')
+    .replaceAll('\\', '/')
+  const tsconfig = nodePath
+    .join(packageRootDirectory, 'tsconfig.json')
+    .replaceAll('\\', '/')
+  await writeFile(
     hook,
     `#!/bin/sh\nTSX_TSCONFIG_PATH="${tsconfig}" "${node}" --import "${loader}" "${cli}" pre-commit\n`
   )
-  chmodSync(hook, 0o755)
+  await chmod(hook, 0o755)
+}
 
-  edit(rootDir, 'src/a.ts')
-  runGit(rootDir, 'commit', '--quiet', '-m', 'Change the source')
-  const committed = runGit(rootDir, 'show', '--name-only', '--format=', 'HEAD')
-  assert.match(committed, /src\/a\.ts/)
-  assert.match(committed, /stats\/general\/data\/\d{4}-.*\.json/)
-  assert.match(committed, /stats\/general\/graph\.html/)
-  assert.equal(runGit(rootDir, 'status', '--short'), '')
+await test('as a real pre-commit hook it puts the snapshot in the very commit', async () => {
+  const rootDirectory = await createProject()
+  await installHook(rootDirectory)
+  await edit(rootDirectory, 'src/a.ts')
+  await runGit(rootDirectory, 'commit', '--quiet', '-m', 'Change the source')
+  const committed = await runGit(
+    rootDirectory,
+    'show',
+    '--name-only',
+    '--format=',
+    'HEAD'
+  )
+  assert.match(committed, /src\/a\.ts/v)
+  assert.match(committed, /stats\/general\/data\/\d{4}-.*\.json/v)
+  assert.match(committed, /stats\/general\/graph\.html/v)
+  assert.equal(await runGit(rootDirectory, 'status', '--short'), '')
+})
 
-  writeFileSync(join(rootDir, 'src/a.ts'), 'x\ny\nz\n')
-  runGit(rootDir, 'commit', '--quiet', '--all', '-m', 'Change it again')
+await test('as a real pre-commit hook it joins a commit of all changes', async () => {
+  const rootDirectory = await createProject()
+  await installHook(rootDirectory)
+  await writeFile(nodePath.join(rootDirectory, 'src/a.ts'), 'x\ny\nz\n')
+  await runGit(
+    rootDirectory,
+    'commit',
+    '--quiet',
+    '--all',
+    '-m',
+    'Change it again'
+  )
   assert.match(
-    runGit(rootDir, 'show', '--name-only', '--format=', 'HEAD'),
-    /stats\/general\/latest\.md/
+    await runGit(rootDirectory, 'show', '--name-only', '--format=', 'HEAD'),
+    /stats\/general\/latest\.md/v
   )
 })

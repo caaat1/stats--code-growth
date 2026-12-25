@@ -1,8 +1,7 @@
-import type { Config } from '../config.js'
+import type { Config } from '../config.ts'
 
-/** What a project gets for whatever its config.json doesn't say, or without one. */
 export const configDefault: Config = {
-  include: ['src'],
   exclude: [],
+  include: ['src'],
   test: ['**/*.spec.*', '**/*.test.*'],
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 echo "Running pre-commit checks..."
-npx lint-staged
+npx lint-staged --max-arg-length 6000
 
 # This package's own stats, taken with itself from source. A consuming project
 # runs the same step as: npx --no-install code-growth pre-commit || true

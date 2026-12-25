@@ -1,39 +1,63 @@
-import { readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import type { Dirent } from 'node:fs'
+import nodePath from 'node:path'
 
-import { findConfigEntry } from '../config/entry/find.js'
-import { isConfigTestPath } from '../config/test/path/is.js'
-import type { Config } from '../config.js'
-import type { Measure } from '../measure.js'
-import { createTotal } from '../total/create.js'
+import { findConfigEntry } from '../config/entry/find.ts'
+import { isConfigTestPath } from '../config/test/path/is.ts'
+import type { Config } from '../config.ts'
+import { readFileContent } from '../file/content/read.ts'
+import type { Measure } from '../measure.ts'
+import { addTotal } from '../total/add.ts'
+import { createTotal } from '../total/create.ts'
+import type { Total } from '../total.ts'
 
 const ALLOCATION_UNIT = 4096
 
-export function scanMeasure(config: Config, rootDir: string): Measure {
-  const total = createTotal()
-  const test = createTotal()
-  for (const entry of findConfigEntry(config, rootDir)) {
-    const path = join(entry.parentPath, entry.name)
-    const tally = isConfigTestPath(config.test ?? [], relative(rootDir, path))
-      ? [total, test]
-      : [total]
-    if (entry.isDirectory()) {
-      for (const each of tally) {
-        each.directory += 1
-      }
-      continue
-    }
-    if (!entry.isFile()) {
-      continue
-    }
-    const content = readFileSync(path)
-    const line = content.toString().split('\n').length - 1
-    for (const each of tally) {
-      each.byte += content.byteLength
-      each.byteAllocated +=
-        Math.ceil(content.byteLength / ALLOCATION_UNIT) * ALLOCATION_UNIT
-      each.line += line
-      each.file += 1
+type Entry = Readonly<
+  Pick<Dirent, 'isDirectory' | 'isFile' | 'name' | 'parentPath'>
+>
+
+async function countFile(path: string): Promise<Required<Total>> {
+  const content = await readFileContent(path)
+  return {
+    byte: content.byteLength,
+    byteAllocated:
+      Math.ceil(content.byteLength / ALLOCATION_UNIT) * ALLOCATION_UNIT,
+    directory: 0,
+    file: 1,
+    line: content.toString().split('\n').length - 1,
+  }
+}
+
+async function countEntry(
+  entry: Entry,
+  path: string
+): Promise<Required<Total>> {
+  if (entry.isDirectory()) {
+    return { ...createTotal(), directory: 1 }
+  }
+  if (entry.isFile()) {
+    return await countFile(path)
+  }
+  return createTotal()
+}
+
+export async function scanMeasure(
+  config: Config,
+  rootDirectory: string
+): Promise<Measure> {
+  let test = createTotal()
+  let total = createTotal()
+  for await (const entry of findConfigEntry(config, rootDirectory)) {
+    const path = nodePath.join(entry.parentPath, entry.name)
+    const count = await countEntry(entry, path)
+    total = addTotal(total, count)
+    if (
+      isConfigTestPath(
+        config.test ?? [],
+        nodePath.relative(rootDirectory, path)
+      )
+    ) {
+      test = addTotal(test, count)
     }
   }
   return { test, total }

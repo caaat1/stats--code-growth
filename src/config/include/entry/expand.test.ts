@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { expandConfigIncludeEntry } from './expand.js'
+import { expandConfigIncludeEntry } from './expand.ts'
 
 await test('expandConfigIncludeEntry expands a bare directory name to a recursive glob', () => {
   assert.equal(expandConfigIncludeEntry('src'), 'src/**/*')

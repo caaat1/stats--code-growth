@@ -1,100 +1,133 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import nodePath from 'node:path'
 import { test } from 'node:test'
 
-import { createDir } from '../../test/helper/dir/create.js'
-import { createGitRepo } from '../../test/helper/git/repo/create.js'
-import { runGit } from '../git/run.js'
-import { readGraphDataEntry } from '../graph/data/entry/read.js'
-import { readGraphDataProject } from '../graph/data/project/read.js'
-import { readGraphDataScope } from '../graph/data/scope/read.js'
-import { findProjectRootDir } from '../project/root/dir/find.js'
+import { isFileExisting } from '../file/existing/is.ts'
+import { createDirectory } from '../../test/helper/directory/create.ts'
+import { createGitRepository } from '../../test/helper/git/repository/create.ts'
+import { runGit } from '../git/run.ts'
+import { readGraphDataEntry } from '../graph/data/entry/read.ts'
+import { readGraphDataName } from '../graph/data/name/read.ts'
+import { findProjectRootDirectory } from '../project/root/directory/find.ts'
 
-import { checkStats } from './check.js'
-import { collectStats } from './collect.js'
-import { readStats } from './read.js'
-import { renderStats } from './render.js'
+import { checkStats } from './check.ts'
+import { collectStats } from './collect.ts'
+import { readStats } from './read.ts'
+import { renderStats } from './render.ts'
 
 const date = new Date('2026-09-27T15:12:31Z')
 
-function createProject(): string {
-  return createDir({ 'package.json': '{}', 'src/a.ts': 'x\ny\n' })
+async function createProject(): Promise<string> {
+  return await createDirectory({ 'package.json': '{}', 'src/a.ts': 'x\ny\n' })
 }
 
 await test('renderStats writes nothing without snapshots', async () => {
-  const stats = readStats(createProject())
+  const stats = await readStats(await createProject())
   assert.equal(await renderStats(stats), 0)
-  assert.equal(existsSync(stats.path.dir), false)
+  assert.equal(await isFileExisting(stats.path.directory), false)
 })
 
-await test('renderStats writes latest.md, the graph data and the page into the project, titled by its folder', async () => {
-  const rootDir = createProject()
-  const stats = readStats(rootDir)
+await test('renderStats writes graph data naming the project by its folder', async () => {
+  const rootDirectory = await createProject()
+  const stats = await readStats(rootDirectory)
   await collectStats(stats, date)
   assert.equal(await renderStats(stats), 1)
-  const graphData = readFileSync(stats.path.graphData, 'utf-8')
-  assert.equal(readGraphDataProject(graphData), basename(rootDir))
-  assert.equal(readGraphDataScope(graphData), 'src')
+  const graphData = await readFile(stats.path.graphData, 'utf8')
+  assert.equal(
+    readGraphDataName(graphData, 'project'),
+    nodePath.basename(rootDirectory)
+  )
+  assert.equal(readGraphDataName(graphData, 'scope'), 'src')
   assert.equal(readGraphDataEntry(graphData).length, 1)
+})
+
+await test('renderStats writes latest.md and the page beside the graph data', async () => {
+  const rootDirectory = await createProject()
+  const stats = await readStats(rootDirectory)
+  await collectStats(stats, date)
+  await renderStats(stats)
+  const latestMd = await readFile(stats.path.latestMd, 'utf8')
   assert.ok(
-    readFileSync(stats.path.latestMd, 'utf-8').startsWith(
-      `# ${basename(rootDir)} stats\n`
+    latestMd.startsWith(`# ${nodePath.basename(rootDirectory)} stats\n`)
+  )
+  assert.ok(
+    await isFileExisting(nodePath.join(stats.path.directory, 'graph.html'))
+  )
+  assert.ok(
+    await isFileExisting(
+      nodePath.join(stats.path.directory, 'graph', 'script.js')
     )
   )
-  assert.ok(existsSync(join(stats.path.dir, 'graph.html')))
-  assert.ok(existsSync(join(stats.path.dir, 'graph', 'script.js')))
 })
 
 await test('renderStats names each point by the commit that added its snapshot', async () => {
-  const rootDir = createGitRepo({ 'package.json': '{}', 'src/a.ts': 'x\n' })
-  const stats = readStats(rootDir)
+  const rootDirectory = await createGitRepository({
+    'package.json': '{}',
+    'src/a.ts': 'x\n',
+  })
+  const stats = await readStats(rootDirectory)
   await collectStats(stats, date)
-  runGit(rootDir, 'add', '--all')
-  runGit(rootDir, 'commit', '--quiet', '-m', 'Take the first snapshot')
+  await runGit(rootDirectory, 'add', '--all')
+  await runGit(
+    rootDirectory,
+    'commit',
+    '--quiet',
+    '-m',
+    'Take the first snapshot'
+  )
   await renderStats(stats)
   assert.match(
-    readFileSync(stats.path.graphData, 'utf-8'),
-    /"commit":"[0-9a-f]+ Take the first snapshot"/
+    await readFile(stats.path.graphData, 'utf8'),
+    /"commit":"[\da-f]+ Take the first snapshot"/v
   )
 })
 
 await test('renderStats writes every file in the style of a project with Prettier', async () => {
-  // Inside this package, whose Prettier the temporary project then resolves.
-  const rootDir = createDir(
+  const rootDirectory = await createDirectory(
     {
       '.prettierrc': '{ "semi": true, "tabWidth": 4 }',
       'package.json': '{}',
       'src/a.ts': 'x\n',
     },
-    findProjectRootDir(import.meta.dirname)
+    await findProjectRootDirectory(import.meta.dirname)
   )
-  const stats = readStats(rootDir)
+  const stats = await readStats(rootDirectory)
   await collectStats(stats, date)
   await renderStats(stats)
   assert.match(
-    readFileSync(join(stats.path.dir, 'graph', 'script.js'), 'utf-8'),
-    /^const labels = raw\.map\(\(r\) => r\.t\);$/m
+    await readFile(
+      nodePath.join(stats.path.directory, 'graph', 'script.js'),
+      'utf8'
+    ),
+    /^ {4}\/\/ src\/page\/graph\/script\.ts$/mv
   )
-  assert.match(readFileSync(stats.path.graphData, 'utf-8'), /;$/m)
+  assert.match(await readFile(stats.path.graphData, 'utf8'), /;$/mv)
   assert.match(
-    readFileSync(join(stats.path.dir, 'graph.html'), 'utf-8'),
-    /^ {4}<head>$/m
+    await readFile(nodePath.join(stats.path.directory, 'graph.html'), 'utf8'),
+    /^ {4}<head>$/mv
   )
   assert.deepEqual(await checkStats(stats), [])
 })
 
-await test('readStats takes the name the config states over the folder name', () => {
-  const rootDir = createDir({
+await test('readStats takes the name the config states over the folder name', async () => {
+  const rootDirectory = await createDirectory({
     'package.json': '{}',
     'stats/general/config.json': '{ "project": "named" }',
   })
-  assert.equal(readStats(rootDir).project, 'named')
+  const { project } = await readStats(rootDirectory)
+  assert.equal(project, 'named')
 })
 
-await test('readStats finds the project from a folder inside it, and takes another stats folder', () => {
-  const rootDir = createProject()
-  const stats = readStats(join(rootDir, 'src'), 'metric/size')
-  assert.equal(stats.rootDir, rootDir)
-  assert.equal(stats.path.data, join(rootDir, 'metric', 'size', 'data'))
+await test('readStats finds the project from a folder inside it, and takes another stats folder', async () => {
+  const rootDirectory = await createProject()
+  const stats = await readStats(
+    nodePath.join(rootDirectory, 'src'),
+    'metric/size'
+  )
+  assert.equal(stats.rootDirectory, rootDirectory)
+  assert.equal(
+    stats.path.data,
+    nodePath.join(rootDirectory, 'metric', 'size', 'data')
+  )
 })

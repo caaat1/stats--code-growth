@@ -1,26 +1,30 @@
-import type { SnapshotFile } from '../../../snapshot/file.js'
-import { readSnapshotFilenameLabel } from '../../../snapshot/filename/label/read.js'
-import { subtractTotal } from '../../../total/subtract.js'
-import type { GraphEntry } from '../../entry.js'
-import { createGraphTally } from '../../tally/create.js'
+import type { SnapshotFile } from '../../../snapshot/file.ts'
+import { readSnapshotFilenameLabel } from '../../../snapshot/filename/label/read.ts'
+import { subtractTotal } from '../../../total/subtract.ts'
+import type { GraphEntry } from '../../entry.ts'
+import { createGraphTally } from '../../tally/create.ts'
 
-/**
- * Each point carries both tallies, the tests in and the tests out, so the
- * page switches between them without counting anything itself.
- */
+function createGraphEntry(
+  { filename, snapshot }: SnapshotFile,
+  added: string | undefined
+): GraphEntry {
+  const { test, total } = snapshot
+  const commit = snapshot.commit ?? added
+  return {
+    ...(commit !== undefined && { commit }),
+    label: readSnapshotFilenameLabel(filename),
+    withTest: createGraphTally(total),
+    ...(test !== undefined && {
+      withoutTest: createGraphTally(subtractTotal(total, test)),
+    }),
+  }
+}
+
 export function createGraphEntryList(
   snapshotFile: readonly SnapshotFile[],
   commitByFilename: ReadonlyMap<string, string> = new Map()
 ): GraphEntry[] {
-  return snapshotFile.map(
-    ({ filename, snapshot: { commit, test, total } }): GraphEntry => ({
-      t: readSnapshotFilenameLabel(filename),
-      commit: commit ?? commitByFilename.get(filename) ?? null,
-      withTest: createGraphTally(total),
-      withoutTest:
-        test === undefined
-          ? null
-          : createGraphTally(subtractTotal(total, test)),
-    })
+  return snapshotFile.map((each) =>
+    createGraphEntry(each, commitByFilename.get(each.filename))
   )
 }

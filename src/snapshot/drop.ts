@@ -1,28 +1,31 @@
-import { existsSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import nodePath from 'node:path'
 
-/**
- * Hands the named snapshots of a data folder to `recycle`, refusing all of
- * them if any is unknown, and returns their paths.
- */
-export function dropSnapshot({
-  dataDir,
-  name,
+import { filterFileExistingList } from '../file/existing/list/filter.ts'
+import { message } from '../message.ts'
+
+type SnapshotDrop = Readonly<{
+  dataDirectory: string
+  filename: readonly string[]
+  recycle: (path: string) => Promise<undefined>
+}>
+
+export async function dropSnapshot({
+  dataDirectory,
+  filename,
   recycle,
-}: {
-  readonly dataDir: string
-  readonly name: readonly string[]
-  readonly recycle: (path: string) => void
-}): string[] {
-  const path = name.map((each): string => join(dataDir, basename(each)))
-  const missing = path.filter(
-    (each): boolean => !each.endsWith('.json') || !existsSync(each)
+}: SnapshotDrop): Promise<string[]> {
+  const path = filename.map((each) =>
+    nodePath.join(dataDirectory, nodePath.basename(each))
   )
+  const existing = await filterFileExistingList(
+    path.filter((each) => each.endsWith('.json'))
+  )
+  const missing = path.filter((each) => !existing.includes(each))
   if (missing.length > 0) {
-    throw new Error(`No such snapshot: ${missing.join(', ')}`)
+    throw new Error(message.problem.snapshotUnknown(missing.join(', ')))
   }
-  for (const each of path) {
-    recycle(each)
-  }
-  return path
+  return await Array.fromAsync(path, async (each) => {
+    await recycle(each)
+    return each
+  })
 }

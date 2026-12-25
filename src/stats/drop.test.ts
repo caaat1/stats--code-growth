@@ -1,67 +1,70 @@
 import assert from 'node:assert/strict'
-import { readdirSync, rmSync } from 'node:fs'
-import { join } from 'node:path'
+import { readdir, rm } from 'node:fs/promises'
+import nodePath from 'node:path'
 import { test } from 'node:test'
 
-import { createGitRepo } from '../../test/helper/git/repo/create.js'
-import { removeGitFile } from '../git/file/remove.js'
-import { runGit } from '../git/run.js'
+import { createGitRepository } from '../../test/helper/git/repository/create.ts'
+import { removeGitFile } from '../git/file/remove.ts'
+import { runGit } from '../git/run.ts'
+import type { Stats } from '../stats.ts'
 
-import { checkStats } from './check.js'
-import { collectStats } from './collect.js'
-import { dropStats } from './drop.js'
-import { readStats } from './read.js'
-import { renderStats } from './render.js'
+import { checkStats } from './check.ts'
+import { collectStats } from './collect.ts'
+import { dropStats } from './drop.ts'
+import { readStats } from './read.ts'
+import { renderStats } from './render.ts'
 
-await test('dropStats takes a snapshot the Recycle Bin removed out of the index too', async () => {
-  const rootDir = createGitRepo({ 'package.json': '{}', 'src/a.ts': 'x\n' })
-  const stats = readStats(rootDir)
+async function createStats(): Promise<Stats> {
+  const rootDirectory = await createGitRepository({
+    'package.json': '{}',
+    'src/a.ts': 'x\n',
+  })
+  const stats = await readStats(rootDirectory)
   await collectStats(stats, new Date('2026-09-27T15:12:31Z'))
   await collectStats(stats, new Date('2026-09-28T15:12:31Z'))
   await renderStats(stats)
-  runGit(rootDir, 'add', '--all')
-  runGit(rootDir, 'commit', '--quiet', '-m', 'Add the stats')
+  await runGit(rootDirectory, 'add', '--all')
+  await runGit(rootDirectory, 'commit', '--quiet', '-m', 'Add the stats')
+  return stats
+}
 
-  // What the Recycle Bin does: the file leaves the disk, git isn't told.
-  await dropStats(stats, ['2026-09-27T15-12-31.json'], (path) => {
-    rmSync(path)
+async function readStaged(rootDirectory: string): Promise<string[]> {
+  const staged = await runGit(rootDirectory, 'diff', '--cached', '--name-only')
+  return staged.split('\n').filter((each) => each !== '')
+}
+
+await test('dropStats takes a snapshot the Recycle Bin removed out of the index too', async () => {
+  const stats = await createStats()
+  const { rootDirectory } = stats
+
+  await dropStats(stats, ['2026-09-27T15-12-31.json'], async (path) => {
+    await rm(path)
   })
 
-  assert.ok(
-    runGit(rootDir, 'diff', '--cached', '--name-only').includes(
-      'stats/general/data/2026-09-27T15-12-31.json'
-    )
+  const staged = await readStaged(rootDirectory)
+  assert.ok(staged.includes('stats/general/data/2026-09-27T15-12-31.json'))
+  assert.equal(
+    await runGit(rootDirectory, 'diff', '--name-only', '--', 'stats'),
+    ''
   )
-  assert.equal(runGit(rootDir, 'diff', '--name-only', '--', 'stats'), '')
 })
 
 await test('dropStats takes a snapshot out, re-renders and stages the result', async () => {
-  const rootDir = createGitRepo({ 'package.json': '{}', 'src/a.ts': 'x\n' })
-  const stats = readStats(rootDir)
-  await collectStats(stats, new Date('2026-09-27T15:12:31Z'))
-  await collectStats(stats, new Date('2026-09-28T15:12:31Z'))
-  await renderStats(stats)
-  runGit(rootDir, 'add', '--all')
-  runGit(rootDir, 'commit', '--quiet', '-m', 'Add the stats')
+  const stats = await createStats()
+  const { rootDirectory } = stats
 
-  // The route off Windows, here on every platform: the Windows one would send
-  // a file to the real Recycle Bin on each test run.
-  await dropStats(stats, ['2026-09-27T15-12-31.json'], (path) => {
-    removeGitFile(rootDir, path)
+  await dropStats(stats, ['2026-09-27T15-12-31.json'], async (path) => {
+    await removeGitFile(rootDirectory, path)
   })
 
-  assert.deepEqual(readdirSync(join(rootDir, 'stats/general/data')), [
-    '2026-09-28T15-12-31.json',
-  ])
-  assert.deepEqual(await checkStats(stats), [])
   assert.deepEqual(
-    runGit(rootDir, 'diff', '--cached', '--name-only')
-      .split('\n')
-      .filter((each) => each !== ''),
-    [
-      'stats/general/data/2026-09-27T15-12-31.json',
-      'stats/general/graph/data.js',
-      'stats/general/latest.md',
-    ]
+    await readdir(nodePath.join(rootDirectory, 'stats/general/data')),
+    ['2026-09-28T15-12-31.json']
   )
+  assert.deepEqual(await checkStats(stats), [])
+  assert.deepEqual(await readStaged(rootDirectory), [
+    'stats/general/data/2026-09-27T15-12-31.json',
+    'stats/general/graph/data.js',
+    'stats/general/latest.md',
+  ])
 })
