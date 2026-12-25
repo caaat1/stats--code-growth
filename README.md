@@ -13,11 +13,9 @@ Bytes, lines, files and entries (files plus folders), and the ratios between the
 It needs Git and Node 22.20 or later within 22, or 24.8 or later.
 
 ```sh
-npm install --save-dev github:caaat1/stats--code-growth#v0.1.1
+npm install --save-dev @caaat1/code-growth
 npx code-growth
 ```
-
-npm notes that the package has a `prepare` script when it installs. That's the tool building itself, and there's nothing to do about it.
 
 That takes a first snapshot of `src/` and prints the path of the page to open. Then add the hook, so each commit records itself. With [husky](https://typicode.github.io/husky/), add this line to `.husky/pre-commit`; without it, put the line in `.git/hooks/pre-commit`:
 
@@ -45,7 +43,7 @@ Without a `config.json` it measures `src/`. To change that:
 
 ```json
 {
-  "$schema": "../../node_modules/code-growth/schema/config.json",
+  "$schema": "../../node_modules/@caaat1/code-growth/schema/config.json",
   "include": ["src", "lib/**/*.ts"],
   "exclude": ["src/generated"],
   "project": "my-project",
@@ -68,6 +66,8 @@ Every key is optional, and an unknown key is an error rather than silently ignor
 
 Any of them takes `--dir <folder>` to keep the stats somewhere other than `stats/general`.
 
+Run `npx code-growth render` once after upgrading: a new version can bring a new page, and `check` fails until yours matches it.
+
 `drop` sends a snapshot to the Recycle Bin on Windows. Elsewhere it uses `git rm`, so it only takes a tracked snapshot, which Git can bring back.
 
 ## Prettier
@@ -77,7 +77,7 @@ If your project has Prettier, generated files follow your config, so regeneratin
 ## Use it from code
 
 ```ts
-import { collectStats, readStats, renderStats } from 'code-growth'
+import { collectStats, readStats, renderStats } from '@caaat1/code-growth'
 
 const stats = await readStats(process.cwd())
 await collectStats(stats, new Date())
