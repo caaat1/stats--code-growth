@@ -8,6 +8,7 @@ export function createStatsPath(directory: string): StatsPath {
     data: nodePath.join(directory, 'data'),
     directory,
     graphData: nodePath.join(directory, 'graph', 'data.js'),
+    graphSvg: nodePath.join(directory, 'graph.svg'),
     latestMd: nodePath.join(directory, 'latest.md'),
   }
 }

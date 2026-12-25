@@ -1,6 +1,7 @@
 import { readConfigScope } from '../config/scope/read.ts'
 import { generateGraphData } from '../graph/data/generate.ts'
 import { createGraphEntryList } from '../graph/entry/list/create.ts'
+import { renderGraphSvg } from '../graph/svg/render.ts'
 import { readSnapshotCommit } from '../snapshot/commit/read.ts'
 import { readSnapshotFile } from '../snapshot/file/read.ts'
 import type { SnapshotFile } from '../snapshot/file.ts'
@@ -32,6 +33,7 @@ export async function renderStats(stats: Stats): Promise<number> {
     [
       { path: path.latestMd, source: latestMd },
       { path: path.graphData, source: graphData },
+      { path: path.graphSvg, source: renderGraphSvg(project, snapshotFile) },
       ...page,
     ].map(async (each) => {
       await writeStatsFile(rootDirectory, each.path, each.source)

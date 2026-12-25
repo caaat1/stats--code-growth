@@ -11,6 +11,7 @@ function isPrettier(value: unknown): value is Prettier {
   return (
     isRecord(value) &&
     typeof value['format'] === 'function' &&
+    typeof value['getFileInfo'] === 'function' &&
     typeof value['resolveConfig'] === 'function'
   )
 }

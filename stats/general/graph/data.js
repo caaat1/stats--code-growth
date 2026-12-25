@@ -545,6 +545,7 @@ const raw = [
     },
   },
   {
+    commit: '6f27a37 Rename to codebase-growth',
     label: '12/25 17:50',
     withTest: {
       bytePerEntry: 544,
@@ -569,6 +570,33 @@ const raw = [
       file: 195,
       line: 4355,
       linePerFile: 22.3,
+    },
+  },
+  {
+    label: '12/25 18:48',
+    withTest: {
+      bytePerEntry: 550,
+      entry: 429,
+      linePerEntry: 18,
+      byteAllocated: 1081344,
+      byte: 236064,
+      bytePerFile: 929,
+      bytePerLine: 30.5,
+      file: 254,
+      line: 7729,
+      linePerFile: 30.4,
+    },
+    withoutTest: {
+      bytePerEntry: 362,
+      entry: 385,
+      linePerEntry: 12.5,
+      byteAllocated: 872448,
+      byte: 139519,
+      bytePerFile: 664,
+      bytePerLine: 28.9,
+      file: 210,
+      line: 4828,
+      linePerFile: 23,
     },
   },
 ]

@@ -64,6 +64,7 @@ await test('staging what is measured stages a snapshot and the generated files, 
   assert.deepEqual(await readStaged(rootDirectory), [
     'src/a.ts',
     'stats/general/data/2026-09-28T15-12-31.json',
+    'stats/general/graph.svg',
     'stats/general/graph/data.js',
     'stats/general/latest.md',
   ])
@@ -77,6 +78,7 @@ await test('the first snapshot stages the page along with it', async () => {
     'src/a.ts',
     'stats/general/data/2026-09-28T15-12-31.json',
     'stats/general/graph.html',
+    'stats/general/graph.svg',
     'stats/general/graph/data.js',
     'stats/general/graph/script.js',
     'stats/general/latest.md',
@@ -156,6 +158,7 @@ await test('a commit only removing a snapshot re-renders from what is left', asy
   )
   assert.deepEqual(await readStaged(rootDirectory), [
     'stats/general/data/2026-09-28T15-12-31.json',
+    'stats/general/graph.svg',
     'stats/general/graph/data.js',
     'stats/general/latest.md',
   ])

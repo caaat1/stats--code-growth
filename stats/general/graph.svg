@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 272" width="760" height="272" role="img">
+<title>codebase-growth: lines over time</title>
+<style>
+  .surface { fill: #ffffff; }
+  text { fill: #666666; font: 12px system-ui, sans-serif; }
+  .title, .value { fill: #191919; font-weight: 600; }
+  .title { font-size: 14px; }
+  .grid { stroke: #e5e5e5; }
+  .line { fill: none; stroke-linejoin: round; }
+  .key, .line { stroke-linecap: round; stroke-width: 2; }
+  .all .line, .all .key { stroke: #257de0; }
+  .all .area, .all .dot { fill: #257de0; }
+  .code .line, .code .key { stroke: #f47230; }
+  .code .dot { fill: #f47230; }
+  .area { fill-opacity: 0.1; }
+  .dot { stroke: #ffffff; stroke-width: 2; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; }
+    text { fill: #9c9c9c; }
+    .title, .value { fill: #efefef; }
+    .grid { stroke: #333333; }
+    .all .line, .all .key { stroke: #338ced; }
+    .all .area, .all .dot { fill: #338ced; }
+    .code .line, .code .key { stroke: #e76624; }
+    .code .dot { fill: #e76624; }
+    .dot { stroke: #191919; }
+  }
+</style>
+<rect class="surface" width="100%" height="100%" rx="6"/>
+<text class="title" x="16" y="26">codebase-growth: lines over time</text>
+<text x="16" y="44">21 snapshots, evenly spaced</text>
+<path class="grid" d="M56 236H584"/>
+<text x="48" y="240" text-anchor="end">0</text>
+<path class="grid" d="M56 193H584"/>
+<text x="48" y="197" text-anchor="end">2,000</text>
+<path class="grid" d="M56 150H584"/>
+<text x="48" y="154" text-anchor="end">4,000</text>
+<path class="grid" d="M56 107H584"/>
+<text x="48" y="111" text-anchor="end">6,000</text>
+<path class="grid" d="M56 64H584"/>
+<text x="48" y="68" text-anchor="end">8,000</text>
+<text x="56" y="256" text-anchor="middle">2026-11-01</text>
+<text x="320" y="256" text-anchor="middle">2026-11-02</text>
+<text x="452" y="256" text-anchor="middle">2026-12-25</text>
+<g class="all">
+<path class="area" d="M56 235.8L82.4 200.1L108.8 194.3L135.2 178.7L161.6 166.5L188 166.2L214.4 165.7L240.8 163.9L267.2 163.5L293.6 161.8L320 161.8L346.4 117.7L372.8 113.9L399.2 109.8L425.6 96.3L452 95.3L478.4 95L504.8 83.8L531.2 83.3L557.6 83.3L584 69.8L584 236L56 236Z"/>
+<path class="line" d="M56 235.8L82.4 200.1L108.8 194.3L135.2 178.7L161.6 166.5L188 166.2L214.4 165.7L240.8 163.9L267.2 163.5L293.6 161.8L320 161.8L346.4 117.7L372.8 113.9L399.2 109.8L425.6 96.3L452 95.3L478.4 95L504.8 83.8L531.2 83.3L557.6 83.3L584 69.8"/>
+<circle class="dot" cx="584" cy="69.8" r="5"/>
+<path class="key" d="M598 69.8H610"/>
+<text x="616" y="73.8"><tspan class="value">7,729</tspan> with tests</text>
+</g>
+<g class="code">
+<path class="line" d="M56 236L82.4 215.8L108.8 212.4L135.2 204L161.6 200.1L188 200.1L214.4 200L240.8 200L267.2 200L293.6 199.6L320 199.6L346.4 161.4L372.8 159.1L399.2 157.7L425.6 149.1L452 149.1L478.4 149.1L504.8 142.5L531.2 142.4L557.6 142.4L584 132.2"/>
+<circle class="dot" cx="584" cy="132.2" r="5"/>
+<path class="key" d="M598 132.2H610"/>
+<text x="616" y="136.2"><tspan class="value">4,828</tspan> without tests</text>
+</g>
+</svg>

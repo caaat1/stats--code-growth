@@ -65,6 +65,7 @@ await test('dropStats takes a snapshot out, re-renders and stages the result', a
   assert.deepEqual(await checkStats(stats), [])
   assert.deepEqual(await readStaged(rootDirectory), [
     'stats/general/data/2026-09-27T15-12-31.json',
+    'stats/general/graph.svg',
     'stats/general/graph/data.js',
     'stats/general/latest.md',
   ])
