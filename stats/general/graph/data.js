@@ -144,35 +144,6 @@ const raw = [
     },
   },
   {
-    commit:
-      "1b76b39 Read the config from JSON, and do the hook's step in a tested command",
-    label: '11/01 14:16',
-    withTest: {
-      bytePerEntry: 546,
-      entry: 195,
-      linePerEntry: 16.6,
-      byteAllocated: 507904,
-      byte: 106442,
-      bytePerFile: 880,
-      bytePerLine: 32.9,
-      file: 121,
-      line: 3234,
-      linePerFile: 26.7,
-    },
-    withoutTest: {
-      bytePerEntry: 327,
-      entry: 163,
-      linePerEntry: 10.3,
-      byteAllocated: 364544,
-      byte: 53299,
-      bytePerFile: 599,
-      bytePerLine: 31.9,
-      file: 89,
-      line: 1672,
-      linePerFile: 18.8,
-    },
-  },
-  {
     commit: '7832b92 Add the license, the README and CI',
     label: '11/01 14:19',
     withTest: {
@@ -545,6 +516,8 @@ const raw = [
     },
   },
   {
+    commit:
+      '9ec27a4 Pass over a commit that holds its own snapshot in backfill',
     label: '12/25 16:47',
     withTest: {
       bytePerEntry: 544,
