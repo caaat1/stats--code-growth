@@ -1,4 +1,4 @@
-# code-growth
+# codebase-growth
 
 Track how a codebase grows: one size snapshot per commit, kept in the repo, with a page of trends.
 

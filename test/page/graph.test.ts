@@ -67,7 +67,7 @@ function loadPage(
     url: 'http://localhost/',
   })
   if (stored !== undefined) {
-    window.localStorage.setItem('code-growth:some-project:test', stored)
+    window.localStorage.setItem('codebase-growth:some-project:test', stored)
   }
   window.eval(
     [
@@ -128,7 +128,7 @@ await test('unchecking the box leaves the tests out, and remembers it per projec
   input.dispatchEvent(new window.Event('change'))
   assert.deepEqual(readSummaryCount().at(0), ['byte', '280', '+190 ▲'])
   assert.equal(
-    window.localStorage.getItem('code-growth:some-project:test'),
+    window.localStorage.getItem('codebase-growth:some-project:test'),
     'excluded'
   )
   const byte: unknown = window.eval(

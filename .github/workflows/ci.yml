@@ -38,7 +38,7 @@ jobs:
           mkdir src
           echo 'export const a = 1' > src/a.ts
           npm install --save-dev "git+file://$GITHUB_WORKSPACE"
-          npx --no-install code-growth init
+          npx --no-install codebase-growth init
           git add src stats
-          npx --no-install code-growth
-          npx --no-install code-growth check
+          npx --no-install codebase-growth
+          npx --no-install codebase-growth check

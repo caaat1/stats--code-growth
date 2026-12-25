@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "What code-growth measures. Every key is optional; patterns are relative to the project root.",
+  "description": "What codebase-growth measures. Every key is optional; patterns are relative to the project root.",
   "properties": {
     "$schema": {
       "type": "string"
@@ -35,6 +35,6 @@
       "type": "array"
     }
   },
-  "title": "code-growth config",
+  "title": "codebase-growth config",
   "type": "object"
 }

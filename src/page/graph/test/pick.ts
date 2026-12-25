@@ -2,5 +2,5 @@ import { pageGraphData } from '../data.ts'
 
 export const pageGraphTestPick = {
   excluded: 'excluded',
-  key: `code-growth:${pageGraphData.project}:test`,
+  key: `codebase-growth:${pageGraphData.project}:test`,
 }

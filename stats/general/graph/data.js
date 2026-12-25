@@ -1,4 +1,4 @@
-const project = 'code-growth'
+const project = 'codebase-growth'
 const scope = 'src'
 const raw = [
   {
@@ -537,6 +537,33 @@ const raw = [
       linePerEntry: 12.2,
       byteAllocated: 806912,
       byte: 126190,
+      bytePerFile: 647,
+      bytePerLine: 29,
+      file: 195,
+      line: 4355,
+      linePerFile: 22.3,
+    },
+  },
+  {
+    label: '12/25 17:50',
+    withTest: {
+      bytePerEntry: 544,
+      entry: 400,
+      linePerEntry: 17.8,
+      byteAllocated: 1007616,
+      byte: 217743,
+      bytePerFile: 919,
+      bytePerLine: 30.7,
+      file: 237,
+      line: 7101,
+      linePerFile: 30,
+    },
+    withoutTest: {
+      bytePerEntry: 353,
+      entry: 358,
+      linePerEntry: 12.2,
+      byteAllocated: 806912,
+      byte: 126206,
       bytePerFile: 647,
       bytePerLine: 29,
       file: 195,

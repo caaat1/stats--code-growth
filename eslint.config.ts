@@ -27,10 +27,10 @@ const config: Linter.Config[] = [
   {
     files: ['src/page/graph/**/*.ts'],
     languageOptions: { globals: { document: 'readonly' } },
-    name: 'code-growth/page',
+    name: 'codebase-growth/page',
   },
   {
-    name: 'code-growth/bin',
+    name: 'codebase-growth/bin',
     settings: {
       [pluginNNamespace]: {
         convertPath: [
