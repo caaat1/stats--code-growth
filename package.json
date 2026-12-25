@@ -7,7 +7,7 @@
     "code-growth": "dist/cli.js"
   },
   "bugs": {
-    "url": "https://github.com/caaat1/code-growth/issues"
+    "url": "https://github.com/caaat1/stats--code-growth/issues"
   },
   "description": "Track how a codebase grows: one size snapshot per commit, kept in the repo, with a page of trends.",
   "devDependencies": {
@@ -47,7 +47,7 @@
     "page",
     "schema"
   ],
-  "homepage": "https://github.com/caaat1/code-growth#readme",
+  "homepage": "https://github.com/caaat1/stats--code-growth#readme",
   "keywords": [
     "cli",
     "code-metrics",
@@ -83,7 +83,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/caaat1/code-growth.git"
+    "url": "git+https://github.com/caaat1/stats--code-growth.git"
   },
   "scripts": {
     "build": "tsc -p tsconfig.src.json",
