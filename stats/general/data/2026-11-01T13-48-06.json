@@ -1,0 +1,17 @@
+{
+  "commit": "ed150cf chore: scaffold project",
+  "test": {
+    "byte": 202,
+    "byteAllocated": 4096,
+    "directory": 0,
+    "file": 1,
+    "line": 8
+  },
+  "total": {
+    "byte": 233,
+    "byteAllocated": 8192,
+    "directory": 0,
+    "file": 2,
+    "line": 9
+  }
+}

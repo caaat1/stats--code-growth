@@ -1,0 +1,17 @@
+{
+  "commit": "e87fabf Lay the tool out by the path grammar",
+  "test": {
+    "byte": 26556,
+    "byteAllocated": 94208,
+    "directory": 0,
+    "file": 22,
+    "line": 845
+  },
+  "total": {
+    "byte": 61791,
+    "byteAllocated": 331776,
+    "directory": 50,
+    "file": 79,
+    "line": 1941
+  }
+}

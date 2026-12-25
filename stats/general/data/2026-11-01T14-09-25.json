@@ -1,0 +1,17 @@
+{
+  "commit": "e5f1dd5 Run as a package: keep the stats apart from the code, with a CLI and a favicon",
+  "test": {
+    "byte": 39586,
+    "byteAllocated": 122880,
+    "directory": 0,
+    "file": 28,
+    "line": 1178
+  },
+  "total": {
+    "byte": 86807,
+    "byteAllocated": 471040,
+    "directory": 70,
+    "file": 113,
+    "line": 2665
+  }
+}
