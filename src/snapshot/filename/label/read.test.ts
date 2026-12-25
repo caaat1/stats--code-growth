@@ -16,3 +16,10 @@ await test('readSnapshotFilenameLabel keeps zero-padding from the source timesta
     '01/05 09:03'
   )
 })
+
+await test('readSnapshotFilenameLabel leads with the year when asked', () => {
+  assert.equal(
+    readSnapshotFilenameLabel('2025-08-07T12-42-44.json', true),
+    '2025/08/07 12:42'
+  )
+})

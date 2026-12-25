@@ -34,6 +34,16 @@ The step only acts when a commit stages something measured, stages exactly the f
 
 A snapshot measures what is staged in Git, not what the folder holds: it describes exactly the commit it joins, whatever edits you leave out of it, and comes out the same on every machine. So run `git add` before taking a first snapshot of new files. Files Git ignores never count, and neither do empty folders, which Git doesn't record.
 
+## Fill in the past
+
+```sh
+npx code-growth backfill
+```
+
+That adds a snapshot for every commit before your first one that changed what the config measures, read straight from Git, with nothing checked out. It follows the main line, so a merged branch is one step. The snapshots are staged with the page, for you to review and commit; the ones you already have stay as they are.
+
+It measures by today's config: commits from when the code lived in another folder have nothing to measure, and it tells you how many there are. Each snapshot keeps the name of its commit, which a later rebase leaves out of date.
+
 ## What it keeps in your repo
 
 Everything goes in `stats/general/`, and all of it is meant to be committed:
@@ -72,6 +82,7 @@ The project root is the nearest folder, from where you run it upwards, that hold
 | `code-growth`                | Take a snapshot of what is staged and render                  |
 | `code-growth collect`        | Take a snapshot only                                          |
 | `code-growth render`         | Render `latest.md` and the page from the snapshots            |
+| `code-growth backfill`       | Add and stage snapshots of the commits before the first one   |
 | `code-growth check`          | Exit 1 if what's rendered doesn't match the snapshots, for CI |
 | `code-growth drop <file>...` | Take snapshots out of the history, re-render and stage        |
 | `code-growth pre-commit`     | The hook's step                                               |

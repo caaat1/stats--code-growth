@@ -345,6 +345,8 @@ const raw = [
     },
   },
   {
+    commit:
+      '7e2c35b Pass over node_modules in init, where Git does not ignore it',
     label: '12/25 14:54',
     withTest: {
       bytePerEntry: 531,
@@ -369,6 +371,33 @@ const raw = [
       file: 184,
       line: 4044,
       linePerFile: 22,
+    },
+  },
+  {
+    label: '12/25 15:22',
+    withTest: {
+      bytePerEntry: 542,
+      entry: 400,
+      linePerEntry: 17.7,
+      byteAllocated: 1007616,
+      byte: 216926,
+      bytePerFile: 915,
+      bytePerLine: 30.6,
+      file: 237,
+      line: 7080,
+      linePerFile: 29.9,
+    },
+    withoutTest: {
+      bytePerEntry: 352,
+      entry: 358,
+      linePerEntry: 12.1,
+      byteAllocated: 806912,
+      byte: 125983,
+      bytePerFile: 646,
+      bytePerLine: 29,
+      file: 195,
+      line: 4348,
+      linePerFile: 22.3,
     },
   },
 ]

@@ -8,8 +8,7 @@ import type { SnapshotDate } from '../../../snapshot/date.ts'
 import { createSnapshotFilename } from '../../../snapshot/filename/create.ts'
 import type { Stats } from '../../../stats.ts'
 import { collectStats } from '../../collect.ts'
-
-import { renderStatsPreCommitStaged } from './staged/render.ts'
+import { renderStatsStaged } from '../../staged/render.ts'
 
 async function takeSnapshot(
   stats: Stats,
@@ -17,10 +16,7 @@ async function takeSnapshot(
 ): Promise<undefined> {
   await collectStats(stats, date)
   const filename = createSnapshotFilename(date)
-  await renderStatsPreCommitStaged(
-    stats,
-    nodePath.join(stats.path.data, filename)
-  )
+  await renderStatsStaged(stats, nodePath.join(stats.path.data, filename))
 }
 
 async function renderStaged(
@@ -34,7 +30,7 @@ async function renderStaged(
     return message.preCommit.snapshotTaken
   }
   if (staged.some((each) => each.startsWith(`${data}/`))) {
-    await renderStatsPreCommitStaged(stats)
+    await renderStatsStaged(stats)
     return message.preCommit.rendered
   }
   return message.preCommit.nothingStaged
