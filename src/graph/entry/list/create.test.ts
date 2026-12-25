@@ -120,3 +120,14 @@ await test('the nominal allocation reaches the graph once measured', () => {
     total.byteAllocated
   )
 })
+
+await test('createGraphEntryList shows the year once the snapshots span more than one', () => {
+  const entry = createGraphEntryList([
+    { filename: '2025-12-31T10-00-00.json', snapshot },
+    { filename: '2026-01-01T10-00-00.json', snapshot },
+  ])
+  assert.deepEqual(
+    entry.map(({ label }) => label),
+    ['2025/12/31 10:00', '2026/01/01 10:00']
+  )
+})

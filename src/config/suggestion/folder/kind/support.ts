@@ -1,0 +1,15 @@
+export const configSuggestionFolderKindSupport: readonly string[] = [
+  'bench',
+  'benchmark',
+  'benchmarks',
+  'build',
+  'coverage',
+  'dist',
+  'doc',
+  'docs',
+  'example',
+  'examples',
+  'out',
+  'third_party',
+  'vendor',
+]

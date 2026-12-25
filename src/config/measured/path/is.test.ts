@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import nodePath from 'node:path'
 import { test } from 'node:test'
 
-import { createDirectory } from '../../../../test/helper/directory/create.ts'
 import type { Config } from '../../../config.ts'
-import { findConfigEntry } from '../../entry/find.ts'
 
 import { isConfigMeasuredPath } from './is.ts'
 
@@ -26,33 +22,25 @@ await test('isConfigMeasuredPath leaves dotfiles out, like a scan', () => {
   assert.equal(isConfigMeasuredPath(config, 'src/.a.yml'), false)
 })
 
-await test('isConfigMeasuredPath agrees with what a scan finds on disk', async () => {
-  const file = {
-    'lib/a.ts': '',
-    'lib/deep/b.ts': '',
-    'other/c.ts': '',
-    'src/.e.yml': '',
-    'src/.hidden/d.ts': '',
-    'src/a.ts': '',
-    'src/skip/f.ts': '',
-    'src/sub/b.ts': '',
-  }
-  const rootDirectory = await createDirectory(file)
-  const entry = await Array.fromAsync(findConfigEntry(config, rootDirectory))
-  const found = entry
-    .filter((each) => each.isFile())
-    .map((each) =>
-      nodePath
-        .relative(rootDirectory, nodePath.join(each.parentPath, each.name))
-        .replaceAll('\\', '/')
-    )
+await test('isConfigMeasuredPath leaves out all below a folder that exclude matches', () => {
+  const wild = { exclude: ['src/s*'], include: ['src'] }
+  assert.equal(isConfigMeasuredPath(wild, 'src/skip/deep/a.ts'), false)
+  assert.equal(isConfigMeasuredPath(wild, 'src/a.ts'), true)
+})
 
-  const measured = Object.keys(file).filter((path) =>
-    isConfigMeasuredPath(config, path)
-  )
-  assert.deepEqual(new Set(measured), new Set(found))
+await test('isConfigMeasuredPath reads ./src and src/ as src, and . as everything', () => {
+  for (const include of ['./src', 'src/', './src/**/*.ts', '.']) {
+    assert.equal(
+      isConfigMeasuredPath({ include: [include] }, 'src/a.ts'),
+      true,
+      include
+    )
+  }
   assert.equal(
-    await readFile(nodePath.join(rootDirectory, 'lib/a.ts'), 'utf8'),
-    ''
+    isConfigMeasuredPath(
+      { exclude: ['./src/skip/'], include: ['src'] },
+      'src/skip/a.ts'
+    ),
+    false
   )
 })

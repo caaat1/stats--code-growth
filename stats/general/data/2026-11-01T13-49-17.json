@@ -1,0 +1,17 @@
+{
+  "commit": "43b61d5 Port the stats tool as it stands",
+  "test": {
+    "byte": 22670,
+    "byteAllocated": 32768,
+    "directory": 0,
+    "file": 4,
+    "line": 727
+  },
+  "total": {
+    "byte": 52256,
+    "byteAllocated": 73728,
+    "directory": 3,
+    "file": 8,
+    "line": 1668
+  }
+}

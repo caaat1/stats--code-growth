@@ -1,8 +1,10 @@
 export type CliCommand =
+  | 'backfill'
   | 'check'
   | 'collect'
   | 'drop'
   | 'help'
+  | 'init'
   | 'pre-commit'
   | 'render'
   | 'run'

@@ -1,13 +1,15 @@
 import { globMetacharacter } from '../../../glob/metacharacter.ts'
+import { normalizeGlob } from '../../../glob/normalize.ts'
 
 const CONTENT = '/**'
 
 export function expandConfigExcludeEntry(entry: string): string[] {
-  if (!globMetacharacter.test(entry)) {
-    return [entry, `${entry}${CONTENT}`]
+  const pattern = normalizeGlob(entry)
+  if (!globMetacharacter.test(pattern)) {
+    return [pattern, `${pattern}${CONTENT}`]
   }
-  if (entry.endsWith(CONTENT)) {
-    return [entry.slice(0, -CONTENT.length), entry]
+  if (pattern.endsWith(CONTENT)) {
+    return [pattern.slice(0, -CONTENT.length), pattern]
   }
-  return [entry]
+  return [pattern]
 }

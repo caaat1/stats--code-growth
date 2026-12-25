@@ -4,7 +4,6 @@ import { readErrorMessage } from '../error/message/read.ts'
 import { readFileText } from '../file/text/read.ts'
 import { message } from '../message.ts'
 
-import { configDefault } from './default.ts'
 import { parseConfig } from './parse.ts'
 
 async function readText(path: string): Promise<string | undefined> {
@@ -24,7 +23,7 @@ async function readText(path: string): Promise<string | undefined> {
 export async function readConfig(path: string): Promise<Config> {
   const text = await readText(path)
   if (text === undefined) {
-    return configDefault
+    throw new Error(message.problem.configMissing(path))
   }
   return parseConfig(text, path)
 }

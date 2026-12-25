@@ -4,12 +4,11 @@ import nodePath from 'node:path'
 import { test } from 'node:test'
 
 import { isFileExisting } from '../file/existing/is.ts'
-import { createDirectory } from '../../test/helper/directory/create.ts'
-import { createGitRepository } from '../../test/helper/git/repository/create.ts'
+import { createGitRepositoryStaged } from '../../test/helper/git/repository/staged/create.ts'
 import { runGit } from '../git/run.ts'
 import { readGraphDataEntry } from '../graph/data/entry/read.ts'
 import { readGraphDataName } from '../graph/data/name/read.ts'
-import { findProjectRootDirectory } from '../project/root/directory/find.ts'
+import { findPackageRootDirectory } from '../package/root/directory/find.ts'
 
 import { checkStats } from './check.ts'
 import { collectStats } from './collect.ts'
@@ -19,13 +18,17 @@ import { renderStats } from './render.ts'
 const date = new Date('2026-09-27T15:12:31Z')
 
 async function createProject(): Promise<string> {
-  return await createDirectory({ 'package.json': '{}', 'src/a.ts': 'x\ny\n' })
+  return await createGitRepositoryStaged({
+    'package.json': '{}',
+    'src/a.ts': 'x\ny\n',
+    'stats/general/config.json': '{}',
+  })
 }
 
 await test('renderStats writes nothing without snapshots', async () => {
   const stats = await readStats(await createProject())
   assert.equal(await renderStats(stats), 0)
-  assert.equal(await isFileExisting(stats.path.directory), false)
+  assert.equal(await isFileExisting(stats.path.latestMd), false)
 })
 
 await test('renderStats writes graph data naming the project by its folder', async () => {
@@ -62,9 +65,10 @@ await test('renderStats writes latest.md and the page beside the graph data', as
 })
 
 await test('renderStats names each point by the commit that added its snapshot', async () => {
-  const rootDirectory = await createGitRepository({
+  const rootDirectory = await createGitRepositoryStaged({
     'package.json': '{}',
     'src/a.ts': 'x\n',
+    'stats/general/config.json': '{}',
   })
   const stats = await readStats(rootDirectory)
   await collectStats(stats, date)
@@ -84,13 +88,14 @@ await test('renderStats names each point by the commit that added its snapshot',
 })
 
 await test('renderStats writes every file in the style of a project with Prettier', async () => {
-  const rootDirectory = await createDirectory(
+  const rootDirectory = await createGitRepositoryStaged(
     {
       '.prettierrc': '{ "semi": true, "tabWidth": 4 }',
       'package.json': '{}',
       'src/a.ts': 'x\n',
+      'stats/general/config.json': '{}',
     },
-    await findProjectRootDirectory(import.meta.dirname)
+    await findPackageRootDirectory(import.meta.dirname)
   )
   const stats = await readStats(rootDirectory)
   await collectStats(stats, date)
@@ -111,7 +116,7 @@ await test('renderStats writes every file in the style of a project with Prettie
 })
 
 await test('readStats takes the name the config states over the folder name', async () => {
-  const rootDirectory = await createDirectory({
+  const rootDirectory = await createGitRepositoryStaged({
     'package.json': '{}',
     'stats/general/config.json': '{ "project": "named" }',
   })
@@ -120,7 +125,10 @@ await test('readStats takes the name the config states over the folder name', as
 })
 
 await test('readStats finds the project from a folder inside it, and takes another stats folder', async () => {
-  const rootDirectory = await createProject()
+  const rootDirectory = await createGitRepositoryStaged({
+    'metric/size/config.json': '{}',
+    'src/a.ts': 'x\n',
+  })
   const stats = await readStats(
     nodePath.join(rootDirectory, 'src'),
     'metric/size'

@@ -1,36 +1,7 @@
-import { spawn } from 'node:child_process'
-import { once } from 'node:events'
-import { text } from 'node:stream/consumers'
+import { readProcessOutput } from './output/read.ts'
+import type { ProcessRequest } from './request.ts'
 
-import { message } from '../message.ts'
-
-type ProcessRequest = Readonly<{
-  argument: readonly string[]
-  command: string
-  cwd?: string
-}>
-
-export async function runProcess({
-  argument,
-  command,
-  cwd,
-}: ProcessRequest): Promise<string> {
-  const child = spawn(command, argument, {
-    ...(cwd !== undefined && { cwd }),
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
-  const [output, detail] = await Promise.all([
-    text(child.stdout),
-    text(child.stderr),
-    once(child, 'close'),
-  ])
-  if (child.exitCode !== 0) {
-    throw new Error(
-      message.problem.processFailed(
-        [command, ...argument].join(' '),
-        detail.trim()
-      )
-    )
-  }
-  return output
+export async function runProcess(request: ProcessRequest): Promise<string> {
+  const output = await readProcessOutput(request)
+  return output.toString('utf8')
 }

@@ -1,20 +1,18 @@
-import type { Dirent } from 'node:fs'
-import { glob } from 'node:fs/promises'
-
+import { deriveDirectoryList } from '../../directory/list/derive.ts'
+import { readGitTreeFileList } from '../../git/tree/file/list/read.ts'
 import type { Config } from '../../config.ts'
-import { expandConfigExcludeEntry } from '../exclude/entry/expand.ts'
-import { expandConfigIncludeEntry } from '../include/entry/expand.ts'
+import type { ConfigEntry } from '../entry.ts'
+import { isConfigMeasuredPath } from '../measured/path/is.ts'
 
-export function findConfigEntry(
-  { exclude = [], include }: Config,
-  rootDirectory: string
-): AsyncIterable<Dirent> {
-  return glob(
-    include.map((each) => expandConfigIncludeEntry(each)),
-    {
-      cwd: rootDirectory,
-      exclude: exclude.flatMap((each) => expandConfigExcludeEntry(each)),
-      withFileTypes: true,
-    }
-  )
+export async function findConfigEntry(
+  config: Config,
+  rootDirectory: string,
+  tree: string
+): Promise<ConfigEntry> {
+  const file = await readGitTreeFileList(rootDirectory, tree)
+  const directory = deriveDirectoryList(file.map(({ path }) => path))
+  return {
+    directory: directory.filter((each) => isConfigMeasuredPath(config, each)),
+    file: file.filter(({ path }) => isConfigMeasuredPath(config, path)),
+  }
 }

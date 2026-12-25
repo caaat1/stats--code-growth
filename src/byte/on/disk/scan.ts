@@ -1,27 +1,29 @@
-import type { Dirent } from 'node:fs'
 import nodePath from 'node:path'
 
 import { findConfigEntry } from '../../../config/entry/find.ts'
 import type { Config } from '../../../config.ts'
 import { readFileByteOnDisk } from '../../../file/byte/on/disk/read.ts'
-
-type Entry = Readonly<Pick<Dirent, 'isFile' | 'name' | 'parentPath'>>
-
-async function readByte(entry: Entry): Promise<number> {
-  if (!entry.isFile()) {
-    return 0
-  }
-  return await readFileByteOnDisk(nodePath.join(entry.parentPath, entry.name))
-}
+import { filterFileExistingList } from '../../../file/existing/list/filter.ts'
+import { writeGitTree } from '../../../git/tree/write.ts'
 
 export async function scanByteOnDisk(
   config: Config,
   rootDirectory: string
 ): Promise<number> {
+  const { file } = await findConfigEntry(
+    config,
+    rootDirectory,
+    await writeGitTree(rootDirectory)
+  )
+  const existing = await filterFileExistingList(
+    file.map(({ path }) => nodePath.join(rootDirectory, path))
+  )
+  const byte = await Promise.all(
+    existing.map(async (each) => await readFileByteOnDisk(each))
+  )
   let sum = 0
-  for await (const entry of findConfigEntry(config, rootDirectory)) {
-    const byte = await readByte(entry)
-    sum += byte
+  for (const each of byte) {
+    sum += each
   }
   return sum
 }

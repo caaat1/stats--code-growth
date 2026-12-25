@@ -13,19 +13,36 @@ Bytes, lines, files and entries (files plus folders), and the ratios between the
 It needs Git and Node 22.20 or later within 22, or 24.8 or later.
 
 ```sh
-npm install --save-dev github:caaat1/stats--code-growth#v0.1.1
+npm install --save-dev @caaat1/code-growth
+npx code-growth init
+```
+
+That finds the folders holding code, writes them into `stats/general/config.json`, and lists what it took and what it left out, for you to correct. Then stage your files and take a first snapshot, which prints the path of the page to open:
+
+```sh
+git add src stats
 npx code-growth
 ```
 
-npm notes that the package has a `prepare` script when it installs. That's the tool building itself, and there's nothing to do about it.
-
-That takes a first snapshot of `src/` and prints the path of the page to open. Then add the hook, so each commit records itself. With [husky](https://typicode.github.io/husky/), add this line to `.husky/pre-commit`; without it, put the line in `.git/hooks/pre-commit`:
+Then add the hook, so each commit records itself. With [husky](https://typicode.github.io/husky/), add this line to `.husky/pre-commit`; without it, put the line in `.git/hooks/pre-commit`:
 
 ```sh
 npx --no-install code-growth pre-commit || true
 ```
 
 The step only acts when a commit stages something measured, stages exactly the files it writes, and never blocks a commit. It skips while the snapshots folder holds changes you haven't staged, so the page never shows a snapshot the commit lacks.
+
+A snapshot measures what is staged in Git, not what the folder holds: it describes exactly the commit it joins, whatever edits you leave out of it, and comes out the same on every machine. So run `git add` before taking a first snapshot of new files. Files Git ignores never count, and neither do empty folders, which Git doesn't record.
+
+## Fill in the past
+
+```sh
+npx code-growth backfill
+```
+
+That adds a snapshot for every commit before your first one that changed what the config measures, read straight from Git, with nothing checked out. It follows the main line, so a merged branch is one step. The snapshots are staged with the page, for you to review and commit; the ones you already have stay as they are.
+
+It measures by today's config: commits from when the code lived in another folder have nothing to measure, and it tells you how many there are. Each snapshot keeps the name of its commit, which a later rebase leaves out of date.
 
 ## What it keeps in your repo
 
@@ -35,17 +52,17 @@ Everything goes in `stats/general/`, and all of it is meant to be committed:
 - `latest.md` shows the newest snapshot as tables, with the change since the one before.
 - `graph.html` is the page; open it from disk, with nothing installed. Hovering a point shows its commit.
 - `graph/` holds what the page loads.
-- `config.json` is yours, and optional.
+- `config.json` is yours: what to measure.
 
 The page loads Chart.js from jsDelivr, so viewing it needs a network connection.
 
 ## Configure
 
-Without a `config.json` it measures `src/`. To change that:
+`code-growth init` writes a first `config.json`, and never replaces one. It holds:
 
 ```json
 {
-  "$schema": "../../node_modules/code-growth/schema/config.json",
+  "$schema": "../../node_modules/@caaat1/code-growth/schema/config.json",
   "include": ["src", "lib/**/*.ts"],
   "exclude": ["src/generated"],
   "project": "my-project",
@@ -53,20 +70,26 @@ Without a `config.json` it measures `src/`. To change that:
 }
 ```
 
-Every key is optional, and an unknown key is an error rather than silently ignored. `project` is the name that titles the page, by default the project's folder name; state it if your checkouts sit in folders named differently, or each render in another one renames it. Patterns are relative to the project root, which is the nearest folder holding a `package.json`. A bare folder takes in everything inside it. Dotfiles and dot-folders are always left out.
+Every key is optional (`include` is `src` when left out), and an unknown key is an error rather than silently ignored. `project` is the name that titles the page, by default the project's folder name; state it if your checkouts sit in folders named differently, or each render in another one renames it. Patterns are relative to the project root. A bare folder takes in everything inside it. Dotfiles and dot-folders are always left out.
+
+The project root is the nearest folder, from where you run it upwards, that holds a `stats/general/config.json`; without one, the nearest that holds a `package.json`, which is also where `init` puts a config; without that, the root of the Git repository, which it never looks above. So a project in any language works, and so does a package inside a larger repository.
 
 ## Commands
 
 | Command                      | What it does                                                  |
 | ---------------------------- | ------------------------------------------------------------- |
-| `code-growth`                | Take a snapshot and render                                    |
+| `code-growth init`           | Write a config that measures the folders holding code         |
+| `code-growth`                | Take a snapshot of what is staged and render                  |
 | `code-growth collect`        | Take a snapshot only                                          |
 | `code-growth render`         | Render `latest.md` and the page from the snapshots            |
+| `code-growth backfill`       | Add and stage snapshots of the commits before the first one   |
 | `code-growth check`          | Exit 1 if what's rendered doesn't match the snapshots, for CI |
 | `code-growth drop <file>...` | Take snapshots out of the history, re-render and stage        |
 | `code-growth pre-commit`     | The hook's step                                               |
 
 Any of them takes `--dir <folder>` to keep the stats somewhere other than `stats/general`.
+
+Run `npx code-growth render` once after upgrading: a new version can bring a new page, and `check` fails until yours matches it.
 
 `drop` sends a snapshot to the Recycle Bin on Windows. Elsewhere it uses `git rm`, so it only takes a tracked snapshot, which Git can bring back.
 
@@ -77,7 +100,7 @@ If your project has Prettier, generated files follow your config, so regeneratin
 ## Use it from code
 
 ```ts
-import { collectStats, readStats, renderStats } from 'code-growth'
+import { collectStats, readStats, renderStats } from '@caaat1/code-growth'
 
 const stats = await readStats(process.cwd())
 await collectStats(stats, new Date())

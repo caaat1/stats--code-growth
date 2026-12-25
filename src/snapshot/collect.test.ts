@@ -3,16 +3,16 @@ import { readFile } from 'node:fs/promises'
 import nodePath from 'node:path'
 import { test } from 'node:test'
 
-import { createDirectory } from '../../test/helper/directory/create.ts'
+import { createGitRepositoryStaged } from '../../test/helper/git/repository/staged/create.ts'
 import { message } from '../message.ts'
-import { findProjectRootDirectory } from '../project/root/directory/find.ts'
+import { findPackageRootDirectory } from '../package/root/directory/find.ts'
 
 import { collectSnapshot } from './collect.ts'
 
 const date = new Date('2026-09-27T15:12:31Z')
 
 await test('collectSnapshot writes the snapshot it returns into a data directory it creates', async () => {
-  const rootDirectory = await createDirectory({
+  const rootDirectory = await createGitRepositoryStaged({
     'src/a.test.ts': 'x\n',
     'src/a.ts': 'x\ny\n',
   })
@@ -37,7 +37,7 @@ await test('collectSnapshot writes the snapshot it returns into a data directory
 })
 
 await test('collectSnapshot refuses a config that matches no files', async () => {
-  const rootDirectory = await createDirectory({ 'src/a.ts': 'x\n' })
+  const rootDirectory = await createGitRepositoryStaged({ 'src/a.ts': 'x\n' })
   await assert.rejects(
     collectSnapshot({
       config: { include: ['missing'] },
@@ -50,13 +50,13 @@ await test('collectSnapshot refuses a config that matches no files', async () =>
 })
 
 await test('collectSnapshot writes in the style of a project with Prettier', async () => {
-  const rootDirectory = await createDirectory(
+  const rootDirectory = await createGitRepositoryStaged(
     {
       '.prettierrc': '{ "tabWidth": 4 }',
       'package.json': '{}',
       'src/a.ts': 'x\n',
     },
-    await findProjectRootDirectory(import.meta.dirname)
+    await findPackageRootDirectory(import.meta.dirname)
   )
   const dataDirectory = nodePath.join(rootDirectory, 'data')
   await collectSnapshot({
