@@ -2,18 +2,25 @@ import { readErrorMessage } from '../error/message/read.ts'
 import { message } from '../message.ts'
 import { readPackageVersion } from '../package/version/read.ts'
 
+import type { CliArgument } from './argument.ts'
 import { parseCliArgument } from './argument/parse.ts'
-import type { CliCommand } from './command.ts'
+import { runCliInit } from './init/run.ts'
 import type { CliOutput } from './output.ts'
 import { runCliPreCommit } from './pre/commit/run.ts'
 import { runCliStats } from './stats/run.ts'
 
-async function readAnswer(command: CliCommand): Promise<string | undefined> {
+async function readAnswer(
+  { command, directory }: CliArgument,
+  cwd: string
+): Promise<string | undefined> {
   if (command === 'help') {
     return message.output.usage()
   }
   if (command === 'version') {
     return await readPackageVersion()
+  }
+  if (command === 'init') {
+    return await runCliInit(cwd, directory)
   }
   return undefined
 }
@@ -24,7 +31,7 @@ async function run(
   output: CliOutput
 ): Promise<number> {
   const parsed = parseCliArgument(argument)
-  const answer = await readAnswer(parsed.command)
+  const answer = await readAnswer(parsed, cwd)
   if (answer !== undefined) {
     output.line(answer)
     return 0

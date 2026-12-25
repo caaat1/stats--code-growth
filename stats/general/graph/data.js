@@ -259,6 +259,8 @@ const raw = [
     },
   },
   {
+    commit:
+      '3a436f3 Find the project by its stats config, then package.json, then Git',
     label: '12/25 14:09',
     withTest: {
       bytePerEntry: 515,
@@ -283,6 +285,33 @@ const raw = [
       file: 168,
       line: 3644,
       linePerFile: 21.7,
+    },
+  },
+  {
+    label: '12/25 14:20',
+    withTest: {
+      bytePerEntry: 528,
+      entry: 376,
+      linePerEntry: 17.3,
+      byteAllocated: 942080,
+      byte: 198523,
+      bytePerFile: 890,
+      bytePerLine: 30.5,
+      file: 223,
+      line: 6500,
+      linePerFile: 29.1,
+    },
+    withoutTest: {
+      bytePerEntry: 348,
+      entry: 337,
+      linePerEntry: 12,
+      byteAllocated: 761856,
+      byte: 117268,
+      bytePerFile: 637,
+      bytePerLine: 29,
+      file: 184,
+      line: 4041,
+      linePerFile: 22,
     },
   },
 ]

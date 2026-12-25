@@ -5,18 +5,19 @@ import { test } from 'node:test'
 import { createDirectory } from '../../test/helper/directory/create.ts'
 import { createGitRepositoryStaged } from '../../test/helper/git/repository/staged/create.ts'
 import { scanMeasure } from '../measure/scan.ts'
+import { message } from '../message.ts'
 
 import { configDefault } from './default.ts'
 import { readConfig } from './read.ts'
 
-await test('readConfig gives the defaults without a file, and reads one that exists', async () => {
+await test('readConfig reads a config, and without one points at init', async () => {
   const rootDirectory = await createDirectory({
     'config.json': '{ "include": ["lib"] }',
   })
-  assert.equal(
-    await readConfig(nodePath.join(rootDirectory, 'missing.json')),
-    configDefault
-  )
+  const missing = nodePath.join(rootDirectory, 'missing.json')
+  await assert.rejects(readConfig(missing), {
+    message: message.problem.configMissing(missing),
+  })
   const { include } = await readConfig(
     nodePath.join(rootDirectory, 'config.json')
   )

@@ -14,10 +14,17 @@ It needs Git and Node 22.20 or later within 22, or 24.8 or later.
 
 ```sh
 npm install --save-dev @caaat1/code-growth
+npx code-growth init
+```
+
+That finds the folders holding code, writes them into `stats/general/config.json`, and lists what it took and what it left out, for you to correct. Then stage your files and take a first snapshot, which prints the path of the page to open:
+
+```sh
+git add src stats
 npx code-growth
 ```
 
-That takes a first snapshot of `src/` and prints the path of the page to open. Then add the hook, so each commit records itself. With [husky](https://typicode.github.io/husky/), add this line to `.husky/pre-commit`; without it, put the line in `.git/hooks/pre-commit`:
+Then add the hook, so each commit records itself. With [husky](https://typicode.github.io/husky/), add this line to `.husky/pre-commit`; without it, put the line in `.git/hooks/pre-commit`:
 
 ```sh
 npx --no-install code-growth pre-commit || true
@@ -35,13 +42,13 @@ Everything goes in `stats/general/`, and all of it is meant to be committed:
 - `latest.md` shows the newest snapshot as tables, with the change since the one before.
 - `graph.html` is the page; open it from disk, with nothing installed. Hovering a point shows its commit.
 - `graph/` holds what the page loads.
-- `config.json` is yours, and optional.
+- `config.json` is yours: what to measure.
 
 The page loads Chart.js from jsDelivr, so viewing it needs a network connection.
 
 ## Configure
 
-Without a `config.json` it measures `src/`. To change that:
+`code-growth init` writes a first `config.json`, and never replaces one. It holds:
 
 ```json
 {
@@ -53,14 +60,15 @@ Without a `config.json` it measures `src/`. To change that:
 }
 ```
 
-Every key is optional, and an unknown key is an error rather than silently ignored. `project` is the name that titles the page, by default the project's folder name; state it if your checkouts sit in folders named differently, or each render in another one renames it. Patterns are relative to the project root. A bare folder takes in everything inside it. Dotfiles and dot-folders are always left out.
+Every key is optional (`include` is `src` when left out), and an unknown key is an error rather than silently ignored. `project` is the name that titles the page, by default the project's folder name; state it if your checkouts sit in folders named differently, or each render in another one renames it. Patterns are relative to the project root. A bare folder takes in everything inside it. Dotfiles and dot-folders are always left out.
 
-The project root is the nearest folder, from where you run it upwards, that holds a `stats/general/config.json`; without one, the nearest that holds a `package.json`; without that, the root of the Git repository, which it never looks above. So a project in any language works, and so does a package inside a larger repository.
+The project root is the nearest folder, from where you run it upwards, that holds a `stats/general/config.json`; without one, the nearest that holds a `package.json`, which is also where `init` puts a config; without that, the root of the Git repository, which it never looks above. So a project in any language works, and so does a package inside a larger repository.
 
 ## Commands
 
 | Command                      | What it does                                                  |
 | ---------------------------- | ------------------------------------------------------------- |
+| `code-growth init`           | Write a config that measures the folders holding code         |
 | `code-growth`                | Take a snapshot of what is staged and render                  |
 | `code-growth collect`        | Take a snapshot only                                          |
 | `code-growth render`         | Render `latest.md` and the page from the snapshots            |

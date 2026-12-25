@@ -8,6 +8,7 @@ const commandTaking: readonly CliCommand[] = [
   'check',
   'collect',
   'drop',
+  'init',
   'pre-commit',
   'render',
   'run',

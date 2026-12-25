@@ -19,6 +19,7 @@ async function createRenderedStats(): Promise<Stats> {
     await createGitRepositoryStaged({
       'package.json': '{}',
       'src/a.ts': 'x\ny\n',
+      'stats/general/config.json': '{}',
     })
   )
   await collectStats(stats, date)
@@ -30,6 +31,7 @@ await test('checkStats finds nothing right after a render, and nothing without s
   assert.deepEqual(await checkStats(await createRenderedStats()), [])
   const rootDirectory = await createGitRepositoryStaged({
     'package.json': '{}',
+    'stats/general/config.json': '{}',
   })
   const empty = await readStats(rootDirectory)
   assert.deepEqual(await checkStats(empty), [])

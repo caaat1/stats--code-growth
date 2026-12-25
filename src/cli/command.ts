@@ -3,6 +3,7 @@ export type CliCommand =
   | 'collect'
   | 'drop'
   | 'help'
+  | 'init'
   | 'pre-commit'
   | 'render'
   | 'run'

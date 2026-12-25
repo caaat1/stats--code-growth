@@ -16,6 +16,7 @@ async function createProject(): Promise<string> {
   return await createGitRepositoryStaged({
     'package.json': '{}',
     'src/a.ts': 'x\ny\n',
+    'stats/general/config.json': '{}',
   })
 }
 
@@ -98,7 +99,10 @@ await test('check exits 0 when the page matches and 1 with what differs when it 
 })
 
 await test('--dir keeps the stats in another folder', async () => {
-  const rootDirectory = await createProject()
+  const rootDirectory = await createGitRepositoryStaged({
+    'metric/size/config.json': '{}',
+    'src/a.ts': 'x\n',
+  })
   await runCapturing(['--dir', 'metric/size'], rootDirectory)
   assert.ok(
     await isFileExisting(nodePath.join(rootDirectory, 'metric/size/graph.html'))
@@ -125,6 +129,7 @@ await test('help and version print and succeed, a bad command exits 1 with why',
 await test('a project with nothing to measure exits 1 with why', async () => {
   const rootDirectory = await createGitRepositoryStaged({
     'package.json': '{}',
+    'stats/general/config.json': '{}',
   })
   const { code, line } = await runCapturing(['collect'], rootDirectory)
   assert.equal(code, 1)
@@ -137,6 +142,7 @@ await test('pre-commit prints what it did', async () => {
   const rootDirectory = await createGitRepository({
     'package.json': '{}',
     'src/a.ts': 'x\n',
+    'stats/general/config.json': '{}',
   })
   await runGit(rootDirectory, 'add', '--', 'src/a.ts')
   const { code, line } = await runCapturing(['pre-commit'], rootDirectory)
@@ -148,6 +154,7 @@ await test('pre-commit never blocks outside a repository', async () => {
   const notRepository = await createDirectory({
     'package.json': '{}',
     'src/a.ts': 'x\n',
+    'stats/general/config.json': '{}',
   })
   const hiccup = await runCapturing(['pre-commit'], notRepository)
   assert.equal(hiccup.code, 0)
@@ -180,6 +187,7 @@ await test('drop refuses an unknown snapshot', async () => {
   const rootDirectory = await createGitRepository({
     'package.json': '{}',
     'src/a.ts': 'x\n',
+    'stats/general/config.json': '{}',
   })
   const { code, line } = await runCapturing(
     ['drop', '2026-01-01T00-00-00.json'],
@@ -191,4 +199,36 @@ await test('drop refuses an unknown snapshot', async () => {
     'stats/general/data/2026-01-01T00-00-00.json'
   )
   assert.deepEqual(line, [message.problem.snapshotUnknown(path)])
+})
+
+await test('init writes a config, which a second init refuses to replace', async () => {
+  const rootDirectory = await createGitRepository({
+    'docs/a.js': 'x\n',
+    'src/a.ts': 'x\n',
+  })
+  const { code, line } = await runCapturing(['init'], rootDirectory)
+  const config = nodePath.join(rootDirectory, 'stats/general/config.json')
+  assert.equal(code, 0)
+  assert.deepEqual(line, [
+    message.output.initDone(config, {
+      include: [{ count: 1, path: 'src' }],
+      omitted: [{ count: 1, path: 'docs' }],
+    }),
+  ])
+  const again = await runCapturing(['init'], rootDirectory)
+  assert.equal(again.code, 1)
+  assert.deepEqual(again.line, [message.problem.configExisting(config)])
+})
+
+await test('without a config a run points at init, and pre-commit still never blocks', async () => {
+  const rootDirectory = await createGitRepository({ 'src/a.ts': 'x\n' })
+  const missing = message.problem.configMissing(
+    nodePath.join(rootDirectory, 'stats/general/config.json')
+  )
+  const { code, line } = await runCapturing([], rootDirectory)
+  assert.equal(code, 1)
+  assert.deepEqual(line, [missing])
+  const hook = await runCapturing(['pre-commit'], rootDirectory)
+  assert.equal(hook.code, 0)
+  assert.deepEqual(hook.line, [message.output.statsSkipped(missing)])
 })

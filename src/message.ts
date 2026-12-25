@@ -20,6 +20,36 @@ type MessageTotal = Readonly<{
   line: string
 }>
 
+type MessageFolder = Readonly<{
+  count: number
+  path: string
+}>
+
+type MessageInit = Readonly<{
+  include: readonly MessageFolder[]
+  omitted: readonly MessageFolder[]
+}>
+
+function describeCodeFile(count: number): string {
+  if (count === 1) {
+    return '1 code file'
+  }
+  return `${String(count)} code files`
+}
+
+function describeFolder(folder: readonly MessageFolder[]): string[] {
+  return folder.map(
+    ({ count, path }) => `  ${path} (${describeCodeFile(count)})`
+  )
+}
+
+function describeOmitted(folder: readonly MessageFolder[]): string[] {
+  if (folder.length === 0) {
+    return []
+  }
+  return ['', 'It leaves out:', ...describeFolder(folder)]
+}
+
 export const message = {
   drift: {
     graphDataAt: (label: string): string =>
@@ -37,6 +67,17 @@ export const message = {
   output: {
     checkMatching: 'The page and latest.md match the snapshots.',
     checkRemedy: 'Run code-growth render to regenerate them.',
+    initDone: (config: string, { include, omitted }: MessageInit): string =>
+      [
+        `Wrote ${config}`,
+        '',
+        'It measures everything in:',
+        ...describeFolder(include),
+        ...describeOmitted(omitted),
+        '',
+        'Correct the list there if needed. Then stage your files and run ' +
+          'code-growth.',
+      ].join('\n'),
     renderDone: (count: number, page: string): string =>
       `Rendered latest.md and the page from ${String(count)} snapshot(s); ` +
       `open or reload ${page}`,
@@ -48,6 +89,8 @@ export const message = {
         'Usage: code-growth [command] [--dir <folder>]',
         '',
         'Commands:',
+        '  init                Write a config that measures the ' +
+          'folders holding code',
         '  run                 Take a snapshot of what is staged ' +
           'and render (the default)',
         '  collect             Take a snapshot only',
@@ -80,8 +123,12 @@ export const message = {
     argumentExtra: (command: string, extra: string): string =>
       `${command} takes no arguments: ${extra}`,
     commandUnknown: (command: string): string => `Unknown command: ${command}`,
+    configExisting: (path: string): string =>
+      `${path} exists already: edit it, or remove it first.`,
     configKeyUnknown: (path: string, key: string, known: string): string =>
       `${path}: unknown key "${key}"; it takes ${known}`,
+    configMissing: (path: string): string =>
+      `No config at ${path}: code-growth init writes one.`,
     configNotJson: (path: string, detail: string): string =>
       `${path} is not valid JSON: ${detail}`,
     configNotList: (path: string, key: string): string =>
@@ -109,6 +156,8 @@ export const message = {
       `No package.json and no Git repository found above ${start}`,
     snapshotMalformed: (path: string): string => `${path} is not a snapshot`,
     snapshotUnknown: (path: string): string => `No such snapshot: ${path}`,
+    suggestionEmpty: (root: string, config: string): string =>
+      `Found no folder to suggest under ${root}: write ${config} yourself.`,
   },
   report: {
     average: ({

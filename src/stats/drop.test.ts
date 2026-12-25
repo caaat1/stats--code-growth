@@ -18,6 +18,7 @@ async function createStats(): Promise<Stats> {
   const rootDirectory = await createGitRepositoryStaged({
     'package.json': '{}',
     'src/a.ts': 'x\n',
+    'stats/general/config.json': '{}',
   })
   const stats = await readStats(rootDirectory)
   await collectStats(stats, new Date('2026-09-27T15:12:31Z'))
