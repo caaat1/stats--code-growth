@@ -710,7 +710,7 @@
   // src/page/graph/test/pick.ts
   var pageGraphTestPick = {
     excluded: 'excluded',
-    key: `code-growth:${pageGraphData.project}:test`,
+    key: `codebase-growth:${pageGraphData.project}:test`,
   }
 
   // src/page/graph/test/included/is.ts

@@ -94,7 +94,7 @@ export const message = {
       ].join('\n')
     },
     checkMatching: 'The page and latest.md match the snapshots.',
-    checkRemedy: 'Run code-growth render to regenerate them.',
+    checkRemedy: 'Run codebase-growth render to regenerate them.',
     initDone: (config: string, { include, omitted }: MessageInit): string =>
       [
         `Wrote ${config}`,
@@ -104,7 +104,7 @@ export const message = {
         ...describeOmitted(omitted),
         '',
         'Correct the list there if needed. Then stage your files and run ' +
-          'code-growth.',
+          'codebase-growth.',
       ].join('\n'),
     renderDone: (count: number, page: string): string =>
       `Rendered latest.md and the page from ${String(count)} snapshot(s); ` +
@@ -114,7 +114,7 @@ export const message = {
     statsSkipped: (detail: string): string => `Stats skipped: ${detail}`,
     usage: (): string =>
       [
-        'Usage: code-growth [command] [--dir <folder>]',
+        'Usage: codebase-growth [command] [--dir <folder>]',
         '',
         'Commands:',
         '  init                Write a config that measures the ' +
@@ -158,7 +158,7 @@ export const message = {
     configKeyUnknown: (path: string, key: string, known: string): string =>
       `${path}: unknown key "${key}"; it takes ${known}`,
     configMissing: (path: string): string =>
-      `No config at ${path}: code-growth init writes one.`,
+      `No config at ${path}: codebase-growth init writes one.`,
     configNotJson: (path: string, detail: string): string =>
       `${path} is not valid JSON: ${detail}`,
     configNotList: (path: string, key: string): string =>

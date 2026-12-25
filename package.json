@@ -4,10 +4,10 @@
   },
   "author": "Konstantin Golov",
   "bin": {
-    "code-growth": "dist/cli.js"
+    "codebase-growth": "dist/cli.js"
   },
   "bugs": {
-    "url": "https://github.com/caaat1/stats--code-growth/issues"
+    "url": "https://github.com/caaat1/stats--codebase-growth/issues"
   },
   "description": "Track how a codebase grows: one size snapshot per commit, kept in the repo, with a page of trends.",
   "devDependencies": {
@@ -39,7 +39,7 @@
     "dist",
     "schema"
   ],
-  "homepage": "https://github.com/caaat1/stats--code-growth#readme",
+  "homepage": "https://github.com/caaat1/stats--codebase-growth#readme",
   "keywords": [
     "cli",
     "code-metrics",
@@ -55,7 +55,7 @@
       "eslint --flag unstable_native_nodejs_ts_config --fix --no-warn-ignored --max-warnings 0"
     ]
   },
-  "name": "@caaat1/code-growth",
+  "name": "codebase-growth",
   "overrides": {
     "katex": "0.19.1",
     "minimatch": "^11.0.8"
@@ -71,13 +71,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/caaat1/stats--code-growth.git"
+    "url": "git+https://github.com/caaat1/stats--codebase-growth.git"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && npm run build:page",
     "build:clean": "npm run dist:clean && npm run build",
     "build:page": "esbuild src/page/graph.html src/page/graph/script.ts --bundle --charset=utf8 --format=iife --loader:.html=copy --log-level=warning --outbase=src/page --outdir=dist/page --target=es2022",
-    "code-growth": "npm run --silent build:page && tsx src/cli.ts",
+    "codebase-growth": "npm run --silent build:page && tsx src/cli.ts",
     "dist:clean": "rimraf dist",
     "hooks": "husky",
     "lint": "eslint --flag unstable_native_nodejs_ts_config --max-warnings 0 .",
@@ -86,9 +86,9 @@
     "prepare": "npm run build:clean",
     "test": "npm run --silent build:page && tsx --test \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
     "type-check": "tsc -p tsconfig.json",
-    "validate": "npm run type-check && npm run lint && npm run lint:taut && npm run code-growth -- check && npm run test"
+    "validate": "npm run type-check && npm run lint && npm run lint:taut && npm run codebase-growth -- check && npm run test"
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

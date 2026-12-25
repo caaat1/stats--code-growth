@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/config.json",
   "include": ["src"],
-  "project": "code-growth",
+  "project": "codebase-growth",
   "test": ["**/*.test.ts"]
 }

@@ -1,8 +1,8 @@
-# code-growth
+# codebase-growth
 
 Track how a codebase grows. A Git hook takes one size snapshot per commit and keeps it in the repo, and a page plots the whole history, so every step in a curve points at the commit that made it.
 
-Line counters tell you how big a project is today. code-growth tells you how it got there: when it doubled, whether files are getting bigger or just more numerous, and how much of it is tests.
+Line counters tell you how big a project is today. codebase-growth tells you how it got there: when it doubled, whether files are getting bigger or just more numerous, and how much of it is tests.
 
 ## What it measures
 
@@ -13,21 +13,21 @@ Bytes, lines, files and entries (files plus folders), and the ratios between the
 It needs Git and Node 22.20 or later within 22, or 24.8 or later.
 
 ```sh
-npm install --save-dev @caaat1/code-growth
-npx code-growth init
+npm install --save-dev codebase-growth
+npx codebase-growth init
 ```
 
 That finds the folders holding code, writes them into `stats/general/config.json`, and lists what it took and what it left out, for you to correct. Then stage your files and take a first snapshot, which prints the path of the page to open:
 
 ```sh
 git add src stats
-npx code-growth
+npx codebase-growth
 ```
 
 Then add the hook, so each commit records itself. With [husky](https://typicode.github.io/husky/), add this line to `.husky/pre-commit`; without it, put the line in `.git/hooks/pre-commit`:
 
 ```sh
-npx --no-install code-growth pre-commit || true
+npx --no-install codebase-growth pre-commit || true
 ```
 
 The step only acts when a commit stages something measured, stages exactly the files it writes, and never blocks a commit. It skips while the snapshots folder holds changes you haven't staged, so the page never shows a snapshot the commit lacks.
@@ -37,7 +37,7 @@ A snapshot measures what is staged in Git, not what the folder holds: it describ
 ## Fill in the past
 
 ```sh
-npx code-growth backfill
+npx codebase-growth backfill
 ```
 
 That adds a snapshot for every commit before your first one that changed what the config measures, read straight from Git, with nothing checked out. It follows the main line, so a merged branch is one step. The snapshots are staged with the page, for you to review and commit; the ones you already have stay as they are.
@@ -58,11 +58,11 @@ The page loads Chart.js from jsDelivr, so viewing it needs a network connection.
 
 ## Configure
 
-`code-growth init` writes a first `config.json`, and never replaces one. It holds:
+`codebase-growth init` writes a first `config.json`, and never replaces one. It holds:
 
 ```json
 {
-  "$schema": "../../node_modules/@caaat1/code-growth/schema/config.json",
+  "$schema": "../../node_modules/codebase-growth/schema/config.json",
   "include": ["src", "lib/**/*.ts"],
   "exclude": ["src/generated"],
   "project": "my-project",
@@ -76,20 +76,20 @@ The project root is the nearest folder, from where you run it upwards, that hold
 
 ## Commands
 
-| Command                      | What it does                                                  |
-| ---------------------------- | ------------------------------------------------------------- |
-| `code-growth init`           | Write a config that measures the folders holding code         |
-| `code-growth`                | Take a snapshot of what is staged and render                  |
-| `code-growth collect`        | Take a snapshot only                                          |
-| `code-growth render`         | Render `latest.md` and the page from the snapshots            |
-| `code-growth backfill`       | Add and stage snapshots of the commits before the first one   |
-| `code-growth check`          | Exit 1 if what's rendered doesn't match the snapshots, for CI |
-| `code-growth drop <file>...` | Take snapshots out of the history, re-render and stage        |
-| `code-growth pre-commit`     | The hook's step                                               |
+| Command                          | What it does                                                  |
+| -------------------------------- | ------------------------------------------------------------- |
+| `codebase-growth init`           | Write a config that measures the folders holding code         |
+| `codebase-growth`                | Take a snapshot of what is staged and render                  |
+| `codebase-growth collect`        | Take a snapshot only                                          |
+| `codebase-growth render`         | Render `latest.md` and the page from the snapshots            |
+| `codebase-growth backfill`       | Add and stage snapshots of the commits before the first one   |
+| `codebase-growth check`          | Exit 1 if what's rendered doesn't match the snapshots, for CI |
+| `codebase-growth drop <file>...` | Take snapshots out of the history, re-render and stage        |
+| `codebase-growth pre-commit`     | The hook's step                                               |
 
 Any of them takes `--dir <folder>` to keep the stats somewhere other than `stats/general`.
 
-Run `npx code-growth render` once after upgrading: a new version can bring a new page, and `check` fails until yours matches it.
+Run `npx codebase-growth render` once after upgrading: a new version can bring a new page, and `check` fails until yours matches it.
 
 `drop` sends a snapshot to the Recycle Bin on Windows. Elsewhere it uses `git rm`, so it only takes a tracked snapshot, which Git can bring back.
 
@@ -100,7 +100,7 @@ If your project has Prettier, generated files follow your config, so regeneratin
 ## Use it from code
 
 ```ts
-import { collectStats, readStats, renderStats } from '@caaat1/code-growth'
+import { collectStats, readStats, renderStats } from 'codebase-growth'
 
 const stats = await readStats(process.cwd())
 await collectStats(stats, new Date())
