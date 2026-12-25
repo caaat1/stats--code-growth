@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+extendNodePath: false
+overrides:
+  katex: 0.19.1
+  minimatch: ^11.0.8

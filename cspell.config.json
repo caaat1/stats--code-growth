@@ -1,7 +1,7 @@
 {
   "dictionaries": [],
   "dictionaryDefinitions": [],
-  "ignorePaths": ["package-lock.json", "stats/general/data"],
+  "ignorePaths": ["pnpm-lock.yaml", "stats/general/data"],
   "ignoreWords": [],
   "import": [],
   "version": "0.2",

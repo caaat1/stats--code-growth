@@ -4,10 +4,11 @@ Track how a codebase grows: one size snapshot per commit, kept in the repo, with
 
 ## Commands
 
-- `npm run hooks` — once after cloning, to turn on the Git hooks
-- `npm run validate` — type-check + lint + format check + tests; must pass before push
-- `npm test` — the tests alone (they sit beside their entities, `x.test.ts`; helpers in `test/helper/`)
-- `npm run build` — `dist/`, what ships with `schema/`: the package, and the page in `dist/page/`, whose browser script esbuild bundles from `src/page/graph/`; `prepare` builds it too, the one script a git install runs
+- `pnpm install` — the version `packageManager` names; run a package's command with `pnpm exec`, not `npx`
+- `pnpm run hooks` — once after cloning, to turn on the Git hooks
+- `pnpm run validate` — type-check + lint + format check + tests; must pass before push
+- `pnpm test` — the tests alone (they sit beside their entities, `x.test.ts`; helpers in `test/helper/`)
+- `pnpm run build` — `dist/`, what ships with `schema/`: the package, and the page in `dist/page/`, whose browser script esbuild bundles from `src/page/graph/`; `prepare` builds it too, the one script a git install runs. npm runs that one for whoever installs from git, so the scripts call each other through `npm run`, and `.npmrc` stays
 
 ## Conventions
 
