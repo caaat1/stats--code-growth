@@ -158,3 +158,17 @@ await test('runStatsBackfill passes over a commit that emptied what is measured'
     'Write src/b.ts: 1 2',
   ])
 })
+
+await test('runStatsBackfill passes over a commit holding its own snapshot, though dated after it', async () => {
+  const rootDirectory = await createGitRepository({})
+  await commitFile(rootDirectory, 'src/a.ts', 'x\n')
+  await commitFile(rootDirectory, 'stats/general/config.json', '{}')
+  const stats = await readStats(rootDirectory)
+  await collectStats(stats, new Date('2999-01-01T00:00:00Z'))
+  await commitFile(rootDirectory, 'src/b.ts', 'x\n')
+  await runStatsBackfill(stats)
+  assert.deepEqual(await readPoint(rootDirectory), [
+    'Write src/a.ts: 1 1',
+    ': 1 1',
+  ])
+})
