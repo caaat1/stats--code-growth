@@ -1,11 +1,7 @@
-import type { Total } from '../../total.js'
+import type { Total } from '../../total.ts'
 
-/**
- * One tally latest.md shows: the newest total and the one before it, for the
- * trend, under a column heading of its own once there are two.
- */
-export interface LatestMdTally {
+export type LatestMdTally = Readonly<{
   current: Total
   heading?: string
   previous: Total | undefined
-}
+}>

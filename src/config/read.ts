@@ -1,20 +1,30 @@
-import { readFileSync } from 'node:fs'
+import type { Config } from '../config.ts'
+import { readErrorCode } from '../error/code/read.ts'
+import { readErrorMessage } from '../error/message/read.ts'
+import { readFileText } from '../file/text/read.ts'
+import { message } from '../message.ts'
 
-import type { Config } from '../config.js'
+import { configDefault } from './default.ts'
+import { parseConfig } from './parse.ts'
 
-import { configDefault } from './default.js'
-import { parseConfig } from './parse.js'
-
-/** The config at a path, or the defaults when there is no file. */
-export function readConfig(path: string): Config {
-  let text: string
+async function readText(path: string): Promise<string | undefined> {
   try {
-    text = readFileSync(path, 'utf-8')
+    return await readFileText(path)
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return configDefault
+    if (readErrorCode(error) === 'ENOENT') {
+      return undefined
     }
-    throw error
+    throw new Error(
+      message.problem.fileUnreadable(path, readErrorMessage(error)),
+      { cause: error }
+    )
+  }
+}
+
+export async function readConfig(path: string): Promise<Config> {
+  const text = await readText(path)
+  if (text === undefined) {
+    return configDefault
   }
   return parseConfig(text, path)
 }

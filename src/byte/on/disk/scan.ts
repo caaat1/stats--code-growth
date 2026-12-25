@@ -1,21 +1,27 @@
-import { statSync } from 'node:fs'
-import { join } from 'node:path'
+import type { Dirent } from 'node:fs'
+import nodePath from 'node:path'
 
-import { findConfigEntry } from '../../../config/entry/find.js'
-import type { Config } from '../../../config.js'
+import { findConfigEntry } from '../../../config/entry/find.ts'
+import type { Config } from '../../../config.ts'
+import { readFileByteOnDisk } from '../../../file/byte/on/disk/read.ts'
 
-const STAT_BLOCK = 512
+type Entry = Readonly<Pick<Dirent, 'isFile' | 'name' | 'parentPath'>>
 
-/**
- * What the files really take on this disk. It varies by checkout, so it's
- * reported but never stored.
- */
-export function scanByteOnDisk(config: Config, rootDir: string): number {
+async function readByte(entry: Entry): Promise<number> {
+  if (!entry.isFile()) {
+    return 0
+  }
+  return await readFileByteOnDisk(nodePath.join(entry.parentPath, entry.name))
+}
+
+export async function scanByteOnDisk(
+  config: Config,
+  rootDirectory: string
+): Promise<number> {
   let sum = 0
-  for (const entry of findConfigEntry(config, rootDir)) {
-    if (entry.isFile()) {
-      sum += statSync(join(entry.parentPath, entry.name)).blocks * STAT_BLOCK
-    }
+  for await (const entry of findConfigEntry(config, rootDirectory)) {
+    const byte = await readByte(entry)
+    sum += byte
   }
   return sum
 }

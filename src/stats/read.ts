@@ -1,24 +1,23 @@
-import { basename, resolve } from 'node:path'
+import nodePath from 'node:path'
 
-import { readConfig } from '../config/read.js'
-import { findProjectRootDir } from '../project/root/dir/find.js'
-import type { Stats } from '../stats.js'
+import { readConfig } from '../config/read.ts'
+import { findProjectRootDirectory } from '../project/root/directory/find.ts'
+import type { Stats } from '../stats.ts'
 
-import { statsDirDefault } from './dir/default.js'
-import { createStatsPath } from './path/create.js'
+import { statsDirectoryDefault } from './directory/default.ts'
+import { createStatsPath } from './path/create.ts'
 
-/**
- * The stats of the project around a folder: the nearest ancestor holding
- * package.json, whatever folder the tool runs from.
- */
-export function readStats(cwd: string, dir: string = statsDirDefault): Stats {
-  const rootDir = findProjectRootDir(cwd)
-  const path = createStatsPath(resolve(rootDir, dir))
-  const config = readConfig(path.config)
+export async function readStats(
+  cwd: string,
+  directory: string = statsDirectoryDefault
+): Promise<Stats> {
+  const rootDirectory = await findProjectRootDirectory(cwd)
+  const path = createStatsPath(nodePath.resolve(rootDirectory, directory))
+  const config = await readConfig(path.config)
   return {
     config,
     path,
-    project: config.project ?? basename(rootDir),
-    rootDir,
+    project: config.project ?? nodePath.basename(rootDirectory),
+    rootDirectory,
   }
 }

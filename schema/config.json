@@ -1,34 +1,40 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "code-growth config",
-  "description": "What code-growth measures. Every key is optional; patterns are relative to the project root.",
-  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "description": "What code-growth measures. Every key is optional; patterns are relative to the project root.",
   "properties": {
     "$schema": {
       "type": "string"
     },
     "exclude": {
+      "default": [],
       "description": "Glob patterns to leave out of include. A bare folder takes its contents with it. Dotfiles and dot-folders are always left out.",
-      "type": "array",
-      "items": { "type": "string" },
-      "default": []
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     },
     "include": {
+      "default": ["src"],
       "description": "Glob patterns to measure. A bare folder stands for everything inside it.",
-      "type": "array",
-      "items": { "type": "string" },
-      "default": ["src"]
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     },
     "project": {
       "description": "The name that titles the page and latest.md. Without one it's the project folder's, which can differ between checkouts.",
       "type": "string"
     },
     "test": {
+      "default": ["**/*.spec.*", "**/*.test.*"],
       "description": "Glob patterns that pick the tests among what's measured, so the page can leave them out. A folder takes its contents with it.",
-      "type": "array",
-      "items": { "type": "string" },
-      "default": ["**/*.spec.*", "**/*.test.*"]
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     }
-  }
+  },
+  "title": "code-growth config",
+  "type": "object"
 }

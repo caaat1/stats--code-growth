@@ -1,32 +1,38 @@
-import { existsSync } from 'node:fs'
+import { filterFileExistingList } from '../file/existing/list/filter.ts'
+import { recycleFile } from '../file/recycle.ts'
+import { removeGitFile } from '../git/file/remove.ts'
+import { runGit } from '../git/run.ts'
+import { dropSnapshot } from '../snapshot/drop.ts'
+import type { Stats } from '../stats.ts'
 
-import { recycleFile } from '../file/recycle.js'
-import { removeGitFile } from '../git/file/remove.js'
-import { runGit } from '../git/run.js'
-import { dropSnapshot } from '../snapshot/drop.js'
-import type { Stats } from '../stats.js'
+import { readStatsPathGenerated } from './path/generated/read.ts'
+import { renderStats } from './render.ts'
 
-import { readStatsPathGenerated } from './path/generated/read.js'
-import { renderStats } from './render.js'
+type Recycle = (path: string) => Promise<undefined>
 
-/**
- * Takes snapshots out of the history and re-renders without them, staging the
- * result. On Windows a snapshot goes to the Recycle Bin; elsewhere through
- * git rm, which only takes a tracked one, so it stays recoverable.
- */
+function createRecycle(rootDirectory: string): Recycle {
+  if (process.platform === 'win32') {
+    return recycleFile
+  }
+  async function recycle(path: string): Promise<undefined> {
+    await removeGitFile(rootDirectory, path)
+  }
+  return recycle
+}
+
 export async function dropStats(
   stats: Stats,
-  name: readonly string[],
-  recycle: (path: string) => void = process.platform === 'win32'
-    ? recycleFile
-    : (each): void => {
-        removeGitFile(stats.rootDir, each)
-      }
-): Promise<void> {
-  const { path, rootDir } = stats
-  const dropped = dropSnapshot({ dataDir: path.data, name, recycle })
-  runGit(
-    rootDir,
+  filename: readonly string[],
+  recycle: Recycle = createRecycle(stats.rootDirectory)
+): Promise<undefined> {
+  const { path, rootDirectory } = stats
+  const dropped = await dropSnapshot({
+    dataDirectory: path.data,
+    filename,
+    recycle,
+  })
+  await runGit(
+    rootDirectory,
     'rm',
     '--cached',
     '--quiet',
@@ -35,10 +41,6 @@ export async function dropStats(
     ...dropped
   )
   await renderStats(stats)
-  runGit(
-    rootDir,
-    'add',
-    '--',
-    ...readStatsPathGenerated(path).filter(existsSync)
-  )
+  const generated = await filterFileExistingList(readStatsPathGenerated(path))
+  await runGit(rootDirectory, 'add', '--', ...generated)
 }

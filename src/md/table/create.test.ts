@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { createMdTable } from './create.js'
+import { createMdTable } from './create.ts'
 
 await test('createMdTable right-pads a left column and left-pads (with a trailing colon marker) a right column', () => {
   const table = createMdTable(

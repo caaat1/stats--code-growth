@@ -1,12 +1,13 @@
-import { runGit } from '../run.js'
+import { message } from '../../message.ts'
+import { runGit } from '../run.ts'
 
-/** Removes a tracked file; an untracked one couldn't be got back, so it stays. */
-export function removeGitFile(rootDir: string, path: string): void {
+export async function removeGitFile(
+  rootDirectory: string,
+  path: string
+): Promise<undefined> {
   try {
-    runGit(rootDir, 'rm', '--quiet', '--force', '--', path)
-  } catch {
-    throw new Error(
-      `${path} is not tracked by git, so removing it couldn't be undone: remove it yourself.`
-    )
+    await runGit(rootDirectory, 'rm', '--quiet', '--force', '--', path)
+  } catch (error) {
+    throw new Error(message.problem.fileUntracked(path), { cause: error })
   }
 }

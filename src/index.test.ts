@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import * as codeGrowth from './index.js'
-
-await test('the package exports its public functions and nothing else', () => {
-  assert.deepEqual(Object.keys(codeGrowth).sort(), [
+await test('the package exports its public functions and nothing else', async () => {
+  const codeGrowth = await import('./index.ts')
+  assert.deepEqual(Object.keys(codeGrowth), [
     'checkStats',
     'collectStats',
     'dropStats',

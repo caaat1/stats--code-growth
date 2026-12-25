@@ -1,5 +1,8 @@
-import { globMetacharacter } from '../../../glob/metacharacter.js'
+import { globMetacharacter } from '../../../glob/metacharacter.ts'
 
 export function expandConfigIncludeEntry(entry: string): string {
-  return globMetacharacter.test(entry) ? entry : `${entry}/**/*`
+  if (globMetacharacter.test(entry)) {
+    return entry
+  }
+  return `${entry}/**/*`
 }

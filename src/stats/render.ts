@@ -1,53 +1,41 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { readConfigScope } from '../config/scope/read.ts'
+import { generateGraphData } from '../graph/data/generate.ts'
+import { createGraphEntryList } from '../graph/entry/list/create.ts'
+import { readSnapshotCommit } from '../snapshot/commit/read.ts'
+import { readSnapshotFile } from '../snapshot/file/read.ts'
+import type { SnapshotFile } from '../snapshot/file.ts'
+import type { Stats } from '../stats.ts'
 
-import { readConfigScope } from '../config/scope/read.js'
-import { generateGraphData } from '../graph/data/generate.js'
-import { createGraphEntryList } from '../graph/entry/list/create.js'
-import { pageDir } from '../page/dir.js'
-import { pageFile } from '../page/file.js'
-import { readSnapshotCommit } from '../snapshot/commit/read.js'
-import { readSnapshotFile } from '../snapshot/file/read.js'
-import { formatSource } from '../source/format.js'
-import type { Stats } from '../stats.js'
+import { writeStatsFile } from './file/write.ts'
+import { renderStatsLatestMd } from './latest/md/render.ts'
+import { readStatsPage } from './page/read.ts'
 
-import { renderStatsLatestMd } from './latest/md/render.js'
+async function renderGraphData(
+  { config, path, project, rootDirectory }: Stats,
+  snapshotFile: readonly SnapshotFile[]
+): Promise<string> {
+  const commit = await readSnapshotCommit(rootDirectory, path.data)
+  const entry = createGraphEntryList(snapshotFile, commit)
+  return generateGraphData(entry, project, readConfigScope(config))
+}
 
-/**
- * Regenerates latest.md and the page entirely from the snapshots on disk. It
- * never scans the source itself, so it reflects the snapshot history whenever
- * the snapshots were collected. The page is copied in, so it opens from a
- * fresh clone with nothing installed. Returns how many snapshots it rendered;
- * with none it writes nothing.
- */
 export async function renderStats(stats: Stats): Promise<number> {
-  const { config, path, project, rootDir } = stats
-  const snapshotFile = readSnapshotFile(path.data)
+  const { path, project, rootDirectory } = stats
+  const snapshotFile = await readSnapshotFile(path.data)
   const latestMd = renderStatsLatestMd(project, snapshotFile)
   if (latestMd === undefined) {
     return 0
   }
-  const write = async (target: string, source: string): Promise<void> => {
-    mkdirSync(dirname(target), { recursive: true })
-    writeFileSync(target, await formatSource(rootDir, target, source))
-  }
-  await write(path.latestMd, latestMd)
-  await write(
-    path.graphData,
-    generateGraphData(
-      createGraphEntryList(
-        snapshotFile,
-        readSnapshotCommit(rootDir, path.data)
-      ),
-      project,
-      readConfigScope(config)
-    )
+  const graphData = await renderGraphData(stats, snapshotFile)
+  const page = await readStatsPage(path)
+  await Promise.all(
+    [
+      { path: path.latestMd, source: latestMd },
+      { path: path.graphData, source: graphData },
+      ...page,
+    ].map(async (each) => {
+      await writeStatsFile(rootDirectory, each.path, each.source)
+    })
   )
-  for (const each of pageFile) {
-    await write(
-      join(path.dir, each),
-      readFileSync(join(pageDir, each), 'utf-8')
-    )
-  }
   return snapshotFile.length
 }

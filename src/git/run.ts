@@ -1,13 +1,8 @@
-import { execFileSync } from 'node:child_process'
+import { runProcess } from '../process/run.ts'
 
-/** Git's output, raw; a failure throws. */
-export function runGit(
-  rootDir: string,
+export async function runGit(
+  rootDirectory: string,
   ...argument: readonly string[]
-): string {
-  return execFileSync('git', argument, {
-    cwd: rootDir,
-    encoding: 'utf-8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
+): Promise<string> {
+  return await runProcess({ argument, command: 'git', cwd: rootDirectory })
 }

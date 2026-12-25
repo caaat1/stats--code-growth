@@ -1,7 +1,6 @@
-import type { format, resolveConfig } from 'prettier'
+type Option = Readonly<Record<string, unknown>>
 
-/** The part of Prettier this tool uses. */
-export interface Prettier {
-  format: typeof format
-  resolveConfig: typeof resolveConfig
-}
+export type Prettier = Readonly<{
+  format: (source: string, option: Option) => Promise<string>
+  resolveConfig: (path: string) => Promise<Option | null>
+}>

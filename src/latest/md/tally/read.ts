@@ -1,28 +1,31 @@
-import type { Snapshot } from '../../../snapshot.js'
-import { subtractTotal } from '../../../total/subtract.js'
-import type { LatestMdTally } from '../tally.js'
+import type { Snapshot } from '../../../snapshot.ts'
+import { subtractTotal } from '../../../total/subtract.ts'
+import type { Total } from '../../../total.ts'
+import type { LatestMdTally } from '../tally.ts'
 
-/**
- * Every file, and once the newest snapshot holds a test tally, the files
- * without the tests beside them; a previous snapshot without one leaves that
- * tally's trend blank.
- */
+function readTotalWithoutTest(
+  snapshot: Snapshot | undefined
+): Total | undefined {
+  if (snapshot?.test === undefined) {
+    return undefined
+  }
+  return subtractTotal(snapshot.total, snapshot.test)
+}
+
 export function readLatestMdTally(
   last: Snapshot,
   previous: Snapshot | undefined
 ): LatestMdTally[] {
-  if (last.test === undefined) {
+  const withoutTest = readTotalWithoutTest(last)
+  if (withoutTest === undefined) {
     return [{ current: last.total, previous: previous?.total }]
   }
   return [
     { current: last.total, heading: 'with tests', previous: previous?.total },
     {
-      current: subtractTotal(last.total, last.test),
+      current: withoutTest,
       heading: 'without tests',
-      previous:
-        previous?.test === undefined
-          ? undefined
-          : subtractTotal(previous.total, previous.test),
+      previous: readTotalWithoutTest(previous),
     },
   ]
 }

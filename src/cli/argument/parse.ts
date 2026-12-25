@@ -1,7 +1,8 @@
-import { parseArgs } from 'node:util'
+import { parseArgs as parseArgument } from 'node:util'
 
-import type { CliArgument } from '../argument.js'
-import type { CliCommand } from '../command.js'
+import { message } from '../../message.ts'
+import type { CliArgument } from '../argument.ts'
+import type { CliCommand } from '../command.ts'
 
 const commandTaking: readonly CliCommand[] = [
   'check',
@@ -12,40 +13,48 @@ const commandTaking: readonly CliCommand[] = [
   'run',
 ]
 
-function isCommand(word: string): word is CliCommand {
-  return (commandTaking as readonly string[]).includes(word)
+function findCommand(word: string): CliCommand {
+  const command = commandTaking.find((each) => each === word)
+  if (command === undefined) {
+    throw new Error(message.problem.commandUnknown(word))
+  }
+  return command
 }
 
-/** Reads the command line; an unknown command or flag throws. */
-export function parseCliArgument(args: readonly string[]): CliArgument {
-  const { positionals, values } = parseArgs({
+function refuseSnapshotMismatch(
+  command: CliCommand,
+  snapshot: readonly string[]
+): undefined {
+  if (command === 'drop' && snapshot.length === 0) {
+    throw new Error(message.problem.dropEmpty)
+  }
+  if (command !== 'drop' && snapshot.length > 0) {
+    throw new Error(message.problem.argumentExtra(command, snapshot.join(' ')))
+  }
+}
+
+export function parseCliArgument(argument: readonly string[]): CliArgument {
+  const { positionals, values } = parseArgument({
     allowPositionals: true,
-    args: [...args],
+    args: [...argument],
     options: {
       dir: { type: 'string' },
       help: { short: 'h', type: 'boolean' },
       version: { short: 'v', type: 'boolean' },
     },
   })
-  if (values.help === true) {
+  if (values.help ?? false) {
     return { command: 'help', snapshot: [] }
   }
-  if (values.version === true) {
+  if (values.version ?? false) {
     return { command: 'version', snapshot: [] }
   }
-  const [command = 'run', ...snapshot] = positionals
-  if (!isCommand(command)) {
-    throw new Error(`Unknown command: ${command}`)
-  }
-  if (command === 'drop' && snapshot.length === 0) {
-    throw new Error('drop names the snapshots to drop')
-  }
-  if (command !== 'drop' && snapshot.length > 0) {
-    throw new Error(`${command} takes no arguments: ${snapshot.join(' ')}`)
-  }
+  const [word = 'run', ...snapshot] = positionals
+  const command = findCommand(word)
+  refuseSnapshotMismatch(command, snapshot)
   return {
     command,
-    ...(values.dir === undefined ? {} : { dir: values.dir }),
+    ...(values.dir !== undefined && { directory: values.dir }),
     snapshot,
   }
 }

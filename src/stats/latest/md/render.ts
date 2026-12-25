@@ -1,17 +1,13 @@
-import { renderLatestMd } from '../../../latest/md/render.js'
-import type { SnapshotFile } from '../../../snapshot/file.js'
+import { renderLatestMd } from '../../../latest/md/render.ts'
+import type { SnapshotFile } from '../../../snapshot/file.ts'
 
-/** latest.md from a project's snapshots, oldest first; none gives nothing. */
 export function renderStatsLatestMd(
   project: string,
   snapshotFile: readonly SnapshotFile[]
 ): string | undefined {
-  const last = snapshotFile.at(-1)
-  return last === undefined
-    ? undefined
-    : renderLatestMd(
-        project,
-        last.snapshot,
-        snapshotFile.slice(0, -1).at(-1)?.snapshot
-      )
+  const [last, previous] = snapshotFile.toReversed()
+  if (last === undefined) {
+    return undefined
+  }
+  return renderLatestMd(project, last.snapshot, previous?.snapshot)
 }

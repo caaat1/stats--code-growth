@@ -1,8 +1,8 @@
-import type { Total } from '../../total.js'
+import type { Total } from '../../total.ts'
 
-/** Files and folders together, once folders are counted. */
-export function readTotalEntry(total: Total): number | undefined {
-  return total.directory === undefined
-    ? undefined
-    : total.file + total.directory
+export function readTotalEntry({ directory, file }: Total): number | undefined {
+  if (directory === undefined) {
+    return undefined
+  }
+  return file + directory
 }

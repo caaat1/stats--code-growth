@@ -1,5 +1,4 @@
-/** The headers of a latest.md table's label and value columns. */
-export interface LatestMdHeading {
+export type LatestMdHeading = Readonly<{
   label: string
   value: string
-}
+}>

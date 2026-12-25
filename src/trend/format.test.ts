@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { formatTrend } from './format.js'
+import { formatTrend } from './format.ts'
 
 await test('formatTrend points up or down by the change, blank when equal or unknown', () => {
   const value = {

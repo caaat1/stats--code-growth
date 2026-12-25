@@ -1,27 +1,49 @@
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import nodePath from 'node:path'
 
-import type { Snapshot } from '../../snapshot.js'
-import type { SnapshotFile } from '../file.js'
+import { readErrorCode } from '../../error/code/read.ts'
+import { readErrorMessage } from '../../error/message/read.ts'
+import { readFileNameList } from '../../file/name/list/read.ts'
+import { readFileText } from '../../file/text/read.ts'
+import { message } from '../../message.ts'
+import type { Snapshot } from '../../snapshot.ts'
+import type { SnapshotFile } from '../file.ts'
+import { isSnapshot } from '../is.ts'
 
-/** Every snapshot of a data folder, oldest first; none if it doesn't exist. */
-export function readSnapshotFile(dataDir: string): SnapshotFile[] {
-  let filenames: string[]
+function compareFilename(left: string, right: string): number {
+  return Number(left > right) - Number(left < right)
+}
+
+async function readFilenameList(dataDirectory: string): Promise<string[]> {
   try {
-    filenames = readdirSync(dataDir)
+    return await readFileNameList(dataDirectory)
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+    if (readErrorCode(error) === 'ENOENT') {
       return []
     }
-    throw error
+    throw new Error(
+      message.problem.fileUnreadable(dataDirectory, readErrorMessage(error)),
+      { cause: error }
+    )
   }
-  return filenames
-    .filter((filename): boolean => filename.endsWith('.json'))
-    .sort()
-    .map((filename): SnapshotFile => ({
-      filename,
-      snapshot: JSON.parse(
-        readFileSync(join(dataDir, filename), 'utf-8')
-      ) as Snapshot,
-    }))
+}
+
+async function readSnapshot(path: string): Promise<Snapshot> {
+  const value: unknown = JSON.parse(await readFileText(path))
+  if (isSnapshot(value)) {
+    return value
+  }
+  throw new Error(message.problem.snapshotMalformed(path))
+}
+
+export async function readSnapshotFile(
+  dataDirectory: string
+): Promise<SnapshotFile[]> {
+  const found = await readFilenameList(dataDirectory)
+  const filename = found
+    .filter((each) => each.endsWith('.json'))
+    .toSorted(compareFilename)
+  return await Array.fromAsync(filename, async (each) => ({
+    filename: each,
+    snapshot: await readSnapshot(nodePath.join(dataDirectory, each)),
+  }))
 }

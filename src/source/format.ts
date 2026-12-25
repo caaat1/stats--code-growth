@@ -1,20 +1,14 @@
-import { loadPrettier } from '../prettier/load.js'
+import { loadPrettier } from '../prettier/load.ts'
 
-/**
- * A generated file's text in the style of the project it lands in, so a
- * regeneration doesn't break the project's format check; as it is in a project
- * without Prettier.
- */
 export async function formatSource(
-  rootDir: string,
+  rootDirectory: string,
   path: string,
   source: string
 ): Promise<string> {
-  const prettier = loadPrettier(rootDir)
-  return prettier === undefined
-    ? source
-    : prettier.format(source, {
-        ...(await prettier.resolveConfig(path)),
-        filepath: path,
-      })
+  const prettier = loadPrettier(rootDirectory)
+  if (prettier === undefined) {
+    return source
+  }
+  const option = await prettier.resolveConfig(path)
+  return await prettier.format(source, { ...option, filepath: path })
 }

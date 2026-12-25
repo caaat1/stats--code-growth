@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { expandConfigExcludeEntry } from './expand.js'
+import { expandConfigExcludeEntry } from './expand.ts'
 
 await test('expandConfigExcludeEntry also excludes the directory a bare name or dir/** names', () => {
   assert.deepEqual(expandConfigExcludeEntry('src/skip'), [

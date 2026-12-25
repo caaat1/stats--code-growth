@@ -1,10 +1,13 @@
-import { globMetacharacter } from '../../../glob/metacharacter.js'
+import { globMetacharacter } from '../../../glob/metacharacter.ts'
+
+const CONTENT = '/**'
 
 export function expandConfigExcludeEntry(entry: string): string[] {
-  if (globMetacharacter.test(entry)) {
-    return entry.endsWith('/**')
-      ? [entry.slice(0, -'/**'.length), entry]
-      : [entry]
+  if (!globMetacharacter.test(entry)) {
+    return [entry, `${entry}${CONTENT}`]
   }
-  return [entry, `${entry}/**`]
+  if (entry.endsWith(CONTENT)) {
+    return [entry.slice(0, -CONTENT.length), entry]
+  }
+  return [entry]
 }

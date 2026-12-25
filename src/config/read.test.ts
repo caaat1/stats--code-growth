@@ -1,25 +1,34 @@
 import assert from 'node:assert/strict'
-import { join } from 'node:path'
+import nodePath from 'node:path'
 import { test } from 'node:test'
 
-import { createDir } from '../../test/helper/dir/create.js'
-import { scanMeasure } from '../measure/scan.js'
+import { createDirectory } from '../../test/helper/directory/create.ts'
+import { scanMeasure } from '../measure/scan.ts'
 
-import { configDefault } from './default.js'
-import { readConfig } from './read.js'
+import { configDefault } from './default.ts'
+import { readConfig } from './read.ts'
 
-await test('readConfig gives the defaults without a file, and reads one that exists', () => {
-  const rootDir = createDir({ 'config.json': '{ "include": ["lib"] }' })
-  assert.equal(readConfig(join(rootDir, 'missing.json')), configDefault)
-  assert.deepEqual(readConfig(join(rootDir, 'config.json')).include, ['lib'])
+await test('readConfig gives the defaults without a file, and reads one that exists', async () => {
+  const rootDirectory = await createDirectory({
+    'config.json': '{ "include": ["lib"] }',
+  })
+  assert.equal(
+    await readConfig(nodePath.join(rootDirectory, 'missing.json')),
+    configDefault
+  )
+  const { include } = await readConfig(
+    nodePath.join(rootDirectory, 'config.json')
+  )
+  assert.deepEqual(include, ['lib'])
 })
 
-await test('the default test patterns take in test and spec files of any language', () => {
-  const rootDir = createDir({
+await test('the default test patterns take in test and spec files of any language', async () => {
+  const rootDirectory = await createDirectory({
     'src/a.js': '',
     'src/a.spec.js': '',
     'src/a.test.ts': '',
     'src/latest.ts': '',
   })
-  assert.equal(scanMeasure(configDefault, rootDir).test.file, 2)
+  const measure = await scanMeasure(configDefault, rootDirectory)
+  assert.equal(measure.test.file, 2)
 })

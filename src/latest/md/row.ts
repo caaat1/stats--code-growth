@@ -1,8 +1,7 @@
-import type { Total } from '../../total.js'
+import type { Total } from '../../total.ts'
 
-/** A row of a latest.md table; a value no tally knows drops the row. */
-export interface LatestMdRow {
+export type LatestMdRow = Readonly<{
   decimals: number
   label: string
   read: (total: Total) => number | undefined
-}
+}>

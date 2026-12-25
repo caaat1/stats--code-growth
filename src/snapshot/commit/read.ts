@@ -1,26 +1,22 @@
-import { runGit } from '../../git/run.js'
+import { runGit } from '../../git/run.ts'
 
-import { snapshotCommitLogMarker } from './log/marker.js'
-import { parseSnapshotCommitLog } from './log/parse.js'
+import { snapshotCommitLogMarker } from './log/marker.ts'
+import { parseSnapshotCommitLog } from './log/parse.ts'
 
-/**
- * The commit that added each snapshot file. Read only, and never fatal:
- * outside a git checkout every point simply has no commit.
- */
-export function readSnapshotCommit(
-  rootDir: string,
-  dataDir: string
-): Map<string, string> {
+export async function readSnapshotCommit(
+  rootDirectory: string,
+  dataDirectory: string
+): Promise<Map<string, string>> {
   try {
     return parseSnapshotCommitLog(
-      runGit(
-        rootDir,
+      await runGit(
+        rootDirectory,
         'log',
         '--diff-filter=A',
         '--name-only',
         `--format=${snapshotCommitLogMarker}%h %s`,
         '--',
-        dataDir
+        dataDirectory
       )
     )
   } catch {

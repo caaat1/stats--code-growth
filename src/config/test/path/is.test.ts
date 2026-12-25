@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { isConfigTestPath } from './is.js'
+import { isConfigTestPath } from './is.ts'
 
 await test('isConfigTestPath finds a test by its path or a folder holding it, with either separator', () => {
   const pattern = ['**/*.test.ts', 'src/fixture']

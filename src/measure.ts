@@ -1,10 +1,6 @@
-import type { Total } from './total.js'
+import type { Total } from './total.ts'
 
-/**
- * What a scan measures: every entry it reaches, and the tests among them,
- * counted in the total and again on their own.
- */
-export interface Measure {
+export type Measure = Readonly<{
   test: Total
   total: Total
-}
+}>

@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs'
+import { readFileText } from '../../text/read.ts'
 
-export function readFileOrEmpty(path: string): string {
+export async function readFileOrEmpty(path: string): Promise<string> {
   try {
-    return readFileSync(path, 'utf-8')
+    return await readFileText(path)
   } catch {
     return ''
   }

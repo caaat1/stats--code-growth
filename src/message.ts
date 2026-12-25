@@ -1,0 +1,140 @@
+type MessageAverage = Readonly<{
+  bytePerFile: string
+  bytePerLine: string
+  linePerFile: string
+}>
+
+type MessageTest = Readonly<{
+  byte: string
+  entry: string
+  file: string
+  line: string
+}>
+
+type MessageTotal = Readonly<{
+  byte: string
+  byteAllocated: string
+  byteOnDisk: string
+  entry: string
+  file: string
+  line: string
+}>
+
+export const message = {
+  drift: {
+    graphDataAt: (label: string): string =>
+      `graph/data.js differs from data/ at ${label}`,
+    graphDataCount: (written: number, expected: number): string =>
+      `graph/data.js holds ${String(written)} snapshot(s), ` +
+      `data/ ${String(expected)}`,
+    graphDataProject: (project: string): string =>
+      `graph/data.js does not name the project ${project}`,
+    graphDataScope: (scope: string): string =>
+      `graph/data.js does not name the scope ${scope}`,
+    latestMd: 'latest.md differs from the newest snapshot in data/',
+    page: (file: string): string => `${file} differs from this version's page`,
+  },
+  output: {
+    checkMatching: 'The page and latest.md match the snapshots.',
+    checkRemedy: 'Run code-growth render to regenerate them.',
+    renderDone: (count: number, page: string): string =>
+      `Rendered latest.md and the page from ${String(count)} snapshot(s); ` +
+      `open or reload ${page}`,
+    renderEmpty: (folder: string): string =>
+      `No snapshots in ${folder} yet: nothing to render; take one first.`,
+    statsSkipped: (detail: string): string => `Stats skipped: ${detail}`,
+    usage: (): string =>
+      [
+        'Usage: code-growth [command] [--dir <folder>]',
+        '',
+        'Commands:',
+        '  run                 Take a snapshot and render (the default)',
+        '  collect             Take a snapshot only',
+        '  render              Render latest.md and the page from ' +
+          'the snapshots',
+        "  check               Report whether what's rendered " +
+          'matches the snapshots',
+        '  drop <snapshot>...  Take snapshots out of the history ' +
+          'and re-render',
+        "  pre-commit          The Git hook's step: snapshot and " +
+          'stage, never blocking',
+        '',
+        'Options:',
+        '  --dir <folder>      The stats folder, from the project ' +
+          'root (default: stats/general)',
+        '  -h, --help          Show this',
+        '  -v, --version       Show the version',
+        '',
+      ].join('\n'),
+  },
+  preCommit: {
+    nothingStaged:
+      'No staged measured or snapshot changes: stats snapshot skipped.',
+    rendered: 'Stats re-rendered from the staged snapshots.',
+    snapshotTaken: 'Stats snapshot taken and staged.',
+    snapshotUnstaged: (data: string): string =>
+      `Stats skipped: stage or restore the snapshot changes in ${data} first.`,
+  },
+  problem: {
+    argumentExtra: (command: string, extra: string): string =>
+      `${command} takes no arguments: ${extra}`,
+    commandUnknown: (command: string): string => `Unknown command: ${command}`,
+    configKeyUnknown: (path: string, key: string, known: string): string =>
+      `${path}: unknown key "${key}"; it takes ${known}`,
+    configNotJson: (path: string, detail: string): string =>
+      `${path} is not valid JSON: ${detail}`,
+    configNotList: (path: string, key: string): string =>
+      `${path}: "${key}" must be a list of strings`,
+    configNotObject: (path: string): string => `${path} must hold an object`,
+    configNotString: (path: string, key: string): string =>
+      `${path}: "${key}" must be a string`,
+    dropEmpty: 'drop names the snapshots to drop',
+    fileUnreadable: (path: string, detail: string): string =>
+      `${path} can't be read: ${detail}`,
+    fileUntracked: (path: string): string =>
+      `${path} is not tracked by git, so removing it couldn't be undone: ` +
+      'remove it yourself.',
+    includeEmpty: (include: string, root: string): string =>
+      `No files match include ${include} under ${root}: ` +
+      "check the config's include.",
+    packageJsonMissing: (start: string): string =>
+      `No package.json found above ${start}`,
+    packageVersionMissing: (path: string): string =>
+      `${path} states no version`,
+    prettierUnknown: "The project's Prettier has no format function",
+    processFailed: (command: string, detail: string): string =>
+      `Command failed: ${command}\n${detail}`,
+    snapshotMalformed: (path: string): string => `${path} is not a snapshot`,
+    snapshotUnknown: (path: string): string => `No such snapshot: ${path}`,
+  },
+  report: {
+    average: ({
+      bytePerFile,
+      bytePerLine,
+      linePerFile,
+    }: MessageAverage): string => `average
+    byte/line ${bytePerLine},
+    byte/file ${bytePerFile},
+    line/file ${linePerFile}`,
+    heading: (project: string): string => `${project} stats`,
+    test: ({ byte, entry, file, line }: MessageTest): string => `of which tests
+    byte ${byte},
+    line ${line},
+    file ${file},
+    entry ${entry}`,
+    total: ({
+      byte,
+      byteAllocated,
+      byteOnDisk,
+      entry,
+      file,
+      line,
+    }: MessageTotal): string => `total
+    byte ${byte},
+    byte allocated (nominal 4 KiB) ${byteAllocated},
+    byte on this disk ${byteOnDisk} (this checkout only, never stored),
+    line ${line},
+    file ${file},
+    entry ${entry}`,
+  },
+} as const

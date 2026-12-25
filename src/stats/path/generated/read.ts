@@ -1,13 +1,12 @@
-import { join } from 'node:path'
+import nodePath from 'node:path'
 
-import { pageFile } from '../../../page/file.js'
-import type { StatsPath } from '../../path.js'
+import { pageFile } from '../../../page/file.ts'
+import type { StatsPath } from '../../path.ts'
 
-/** Every file a render writes, the ones a commit stages along. */
 export function readStatsPathGenerated(path: StatsPath): string[] {
   return [
     path.latestMd,
     path.graphData,
-    ...pageFile.map((each): string => join(path.dir, each)),
+    ...pageFile.map((each) => nodePath.join(path.directory, each)),
   ]
 }

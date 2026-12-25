@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { deriveEntityName } from './derive.js'
+import { deriveEntityName } from './derive.ts'
 
 await test('deriveEntityName leads a function with its verb, the last word of its path', () => {
   assert.equal(
@@ -10,7 +10,7 @@ await test('deriveEntityName leads a function with its verb, the last word of it
   )
 })
 
-await test('deriveEntityName gives a type PascalCase and a constant camelCase, a kind folder contributing its word', () => {
+await test('deriveEntityName gives a type PascalCase and a constant camelCase', () => {
   assert.equal(
     deriveEntityName('interface', 'src/latest/md/heading.ts'),
     'LatestMdHeading'

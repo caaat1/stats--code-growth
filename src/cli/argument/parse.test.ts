@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { parseCliArgument } from './parse.js'
+import { parseCliArgument } from './parse.ts'
 
 await test('parseCliArgument runs by default and takes a command', () => {
   assert.deepEqual(parseCliArgument([]), { command: 'run', snapshot: [] })
@@ -13,7 +13,7 @@ await test('parseCliArgument runs by default and takes a command', () => {
 await test('parseCliArgument takes the stats folder beside any command', () => {
   assert.deepEqual(parseCliArgument(['render', '--dir', 'metric/size']), {
     command: 'render',
-    dir: 'metric/size',
+    directory: 'metric/size',
     snapshot: [],
   })
 })
@@ -23,7 +23,7 @@ await test('parseCliArgument takes drop with the snapshots to drop, and refuses 
     command: 'drop',
     snapshot: ['a.json', 'b.json'],
   })
-  assert.throws(() => parseCliArgument(['drop']), /names the snapshots/)
+  assert.throws(() => parseCliArgument(['drop']), /names the snapshots/v)
 })
 
 await test('parseCliArgument answers help and version before anything else', () => {
@@ -34,7 +34,7 @@ await test('parseCliArgument answers help and version before anything else', () 
 })
 
 await test('parseCliArgument refuses an unknown command, an unknown flag and a stray argument', () => {
-  assert.throws(() => parseCliArgument(['nonsense']), /Unknown command/)
-  assert.throws(() => parseCliArgument(['--nonsense']), /nonsense/)
-  assert.throws(() => parseCliArgument(['render', 'x']), /takes no arguments/)
+  assert.throws(() => parseCliArgument(['nonsense']), /Unknown command/v)
+  assert.throws(() => parseCliArgument(['--nonsense']), /nonsense/v)
+  assert.throws(() => parseCliArgument(['render', 'x']), /takes no arguments/v)
 })

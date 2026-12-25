@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import type { Snapshot } from '../../snapshot.js'
+import type { Snapshot } from '../../snapshot.ts'
 
-import { renderLatestMd } from './render.js'
+import { renderLatestMd } from './render.ts'
 
 const snapshot: Snapshot = {
-  total: { byte: 85945, line: 2049, file: 120 },
+  total: { byte: 85_945, file: 120, line: 2049 },
 }
 
 const snapshotWithDirectory: Snapshot = {
@@ -16,16 +16,14 @@ const snapshotWithDirectory: Snapshot = {
 const snapshotWithTest: Snapshot = {
   test: { byte: 945, byteAllocated: 8192, directory: 0, file: 20, line: 49 },
   total: {
-    byte: 85945,
-    byteAllocated: 491520,
+    byte: 85_945,
+    byteAllocated: 491_520,
     directory: 30,
     file: 120,
     line: 2049,
   },
 }
 
-// The cells of the table under a heading of latest.md, header first, the
-// alignment row left out.
 function readMdTableCell(md: string, heading: string): string[][] {
   const block = md.split('\n\n')
   return (block.at(block.indexOf(heading) + 1) ?? '')
@@ -42,17 +40,35 @@ function readMdTableCell(md: string, heading: string): string[][] {
 await test('renderLatestMd lays out one table per chart pane', () => {
   assert.equal(
     renderLatestMd('some-project', snapshot),
-    [
+    `${[
       '# some-project stats',
       '## files · entries · lines · bytes',
-      '| unit |  count |\n| ---- | -----: |\n| byte | 85,945 |\n| line |  2,049 |\n| file |    120 |',
+      [
+        '| unit |  count |',
+        '| ---- | -----: |',
+        '| byte | 85,945 |',
+        '| line |  2,049 |',
+        '| file |    120 |',
+      ].join('\n'),
       '## bytes / file',
-      '| ratio       | value |\n| ----------- | ----: |\n| byte / file |   716 |',
+      [
+        '| ratio       | value |',
+        '| ----------- | ----: |',
+        '| byte / file |   716 |',
+      ].join('\n'),
       '## lines / file',
-      '| ratio       | value |\n| ----------- | ----: |\n| line / file |  17.1 |',
+      [
+        '| ratio       | value |',
+        '| ----------- | ----: |',
+        '| line / file |  17.1 |',
+      ].join('\n'),
       '## bytes / line',
-      '| ratio       | value |\n| ----------- | ----: |\n| byte / line |  41.9 |',
-    ].join('\n\n') + '\n'
+      [
+        '| ratio       | value |',
+        '| ----------- | ----: |',
+        '| byte / line |  41.9 |',
+      ].join('\n'),
+    ].join('\n\n')}\n`
   )
 })
 
@@ -67,25 +83,46 @@ await test('renderLatestMd keeps the decimal of a whole line ratio', () => {
 await test('renderLatestMd adds a trend column against the previous snapshot', () => {
   assert.equal(
     renderLatestMd('some-project', snapshotWithDirectory, {
-      total: { byte: 85000, file: 121, line: 2049 },
+      total: { byte: 85_000, file: 121, line: 2049 },
     }),
-    [
+    `${[
       '# some-project stats',
       '## files · entries · lines · bytes',
-      '| unit  |  count |  trend |\n| ----- | -----: | -----: |\n| byte  | 85,945 | +945 ▲ |\n| line  |  2,049 |        |\n| file  |    120 |   −1 ▼ |\n| entry |    150 |        |',
+      [
+        '| unit  |  count |  trend |',
+        '| ----- | -----: | -----: |',
+        '| byte  | 85,945 | +945 ▲ |',
+        '| line  |  2,049 |        |',
+        '| file  |    120 |   −1 ▼ |',
+        '| entry |    150 |        |',
+      ].join('\n'),
       '## bytes / file',
-      '| ratio        | value | trend |\n| ------------ | ----: | ----: |\n| byte / file  |   716 | +14 ▲ |\n| byte / entry |   573 |       |',
+      [
+        '| ratio        | value | trend |',
+        '| ------------ | ----: | ----: |',
+        '| byte / file  |   716 | +14 ▲ |',
+        '| byte / entry |   573 |       |',
+      ].join('\n'),
       '## lines / file',
-      '| ratio        | value |  trend |\n| ------------ | ----: | -----: |\n| line / file  |  17.1 | +0.2 ▲ |\n| line / entry |  13.7 |        |',
+      [
+        '| ratio        | value |  trend |',
+        '| ------------ | ----: | -----: |',
+        '| line / file  |  17.1 | +0.2 ▲ |',
+        '| line / entry |  13.7 |        |',
+      ].join('\n'),
       '## bytes / line',
-      '| ratio       | value |  trend |\n| ----------- | ----: | -----: |\n| byte / line |  41.9 | +0.4 ▲ |',
-    ].join('\n\n') + '\n'
+      [
+        '| ratio       | value |  trend |',
+        '| ----------- | ----: | -----: |',
+        '| byte / line |  41.9 | +0.4 ▲ |',
+      ].join('\n'),
+    ].join('\n\n')}\n`
   )
 })
 
 await test('renderLatestMd adds the entry count and per-entry ratios once directories are counted', () => {
   const rendered = renderLatestMd('some-project', snapshotWithDirectory)
-  const total = rendered.split('## bytes / file')[0] ?? ''
+  const total = rendered.split('## bytes / file', 1).at(0) ?? ''
   assert.ok(total.includes('| file  |    120 |'))
   assert.ok(total.includes('| entry |    150 |'))
   assert.ok(rendered.includes('| byte / entry |   573 |'))
@@ -100,8 +137,8 @@ await test('renderLatestMd sets the tally without tests beside the full one, eac
   const rendered = renderLatestMd('some-project', snapshotWithTest, {
     test: { byte: 900, byteAllocated: 8192, directory: 0, file: 19, line: 40 },
     total: {
-      byte: 85000,
-      byteAllocated: 487424,
+      byte: 85_000,
+      byteAllocated: 487_424,
       directory: 30,
       file: 118,
       line: 2000,
@@ -130,11 +167,11 @@ await test('renderLatestMd sets the tally without tests beside the full one, eac
   ])
 })
 
-await test('renderLatestMd leaves the trend without tests blank after a snapshot without a test tally, and has no trends without a previous snapshot', () => {
+await test('renderLatestMd leaves a trend blank where the previous snapshot has nothing', () => {
   const rendered = renderLatestMd('some-project', snapshotWithTest, {
     total: {
-      byte: 85000,
-      byteAllocated: 487424,
+      byte: 85_000,
+      byteAllocated: 487_424,
       directory: 30,
       file: 118,
       line: 2000,
@@ -174,7 +211,7 @@ await test('renderLatestMd keeps a row whose count the test tally lacks, its cel
 })
 
 await test('the nominal allocation reaches latest.md once measured', () => {
-  const total = { ...snapshotWithDirectory.total, byteAllocated: 491520 }
+  const total = { ...snapshotWithDirectory.total, byteAllocated: 491_520 }
   assert.ok(
     renderLatestMd('some-project', { total }).includes(
       '| byte allocated (nominal 4 KiB) | 491,520 |'

@@ -1,5 +1,5 @@
-import { readTotalEntry } from '../../../total/entry/read.js'
-import type { LatestMdRow } from '../row.js'
+import { readTotalEntry } from '../../../total/entry/read.ts'
+import type { LatestMdRow } from '../row.ts'
 
 export const latestMdRowCount: readonly LatestMdRow[] = [
   { decimals: 0, label: 'byte', read: (total): number => total.byte },

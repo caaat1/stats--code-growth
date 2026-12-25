@@ -1,27 +1,14 @@
-import { snapshotCommitLogMarker } from './marker.js'
+import { snapshotCommitLogMarker } from './marker.ts'
 
-/**
- * Pairs each snapshot file with the commit that added it: the pre-commit step
- * stages a snapshot into the very commit whose changes it measured, so that
- * commit's subject explains the step in the curves. git log lists the newest
- * commit first, so a file added more than once keeps its latest addition.
- */
+function parseCommit(text: string): [filename: string, commit: string][] {
+  const [commit = '', ...path] = text.split('\n')
+  return path
+    .map((each) => each.trim().split('/').at(-1) ?? '')
+    .filter((filename) => filename.endsWith('.json'))
+    .map((filename) => [filename, commit.trim()])
+}
+
 export function parseSnapshotCommitLog(log: string): Map<string, string> {
-  const commitByFilename = new Map<string, string>()
-  let commit: string | undefined
-  for (const line of log.split('\n')) {
-    if (line.startsWith(snapshotCommitLogMarker)) {
-      commit = line.slice(snapshotCommitLogMarker.length).trim()
-      continue
-    }
-    const filename = line.trim().split('/').at(-1) ?? ''
-    if (
-      commit !== undefined &&
-      filename.endsWith('.json') &&
-      !commitByFilename.has(filename)
-    ) {
-      commitByFilename.set(filename, commit)
-    }
-  }
-  return commitByFilename
+  const commit = `\n${log}`.split(`\n${snapshotCommitLogMarker}`).slice(1)
+  return new Map(commit.toReversed().flatMap((each) => parseCommit(each)))
 }

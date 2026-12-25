@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { parseSnapshotCommitLog } from './parse.js'
+import { parseSnapshotCommitLog } from './parse.ts'
 
-await test('parseSnapshotCommitLog pairs each snapshot file with the commit that added it, the newest addition winning', () => {
+await test('parseSnapshotCommitLog pairs a snapshot file with the newest commit that added it', () => {
   const log = [
     '> 9a84524 Lay out latest.md like the stats page',
     '',
@@ -15,14 +15,14 @@ await test('parseSnapshotCommitLog pairs each snapshot file with the commit that
     '',
   ].join('\n')
   assert.deepEqual(
-    [...parseSnapshotCommitLog(log)],
-    [
+    parseSnapshotCommitLog(log),
+    new Map([
+      ['2026-10-08T16-27-50.json', '75a8b0a Add the first page'],
       [
         '2026-10-08T16-45-32.json',
         '9a84524 Lay out latest.md like the stats page',
       ],
-      ['2026-10-08T16-27-50.json', '75a8b0a Add the first page'],
-    ]
+    ])
   )
-  assert.deepEqual([...parseSnapshotCommitLog('')], [])
+  assert.deepEqual(parseSnapshotCommitLog(''), new Map())
 })

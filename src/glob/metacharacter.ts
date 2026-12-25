@@ -1,1 +1,1 @@
-export const globMetacharacter = /[*?[\]{}]/
+export const globMetacharacter = /[*?\[\]\{\}]/v

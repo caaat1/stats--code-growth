@@ -1,41 +1,41 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import nodePath from 'node:path'
 
-import type { Config } from '../config.js'
-import { scanMeasure } from '../measure/scan.js'
-import type { Measure } from '../measure.js'
-import { formatSource } from '../source/format.js'
+import type { Config } from '../config.ts'
+import { writeFileText } from '../file/text/write.ts'
+import { scanMeasure } from '../measure/scan.ts'
+import type { Measure } from '../measure.ts'
+import { message } from '../message.ts'
+import { formatSource } from '../source/format.ts'
 
-import { createSnapshotFilename } from './filename/create.js'
+import type { SnapshotDate } from './date.ts'
+import { createSnapshotFilename } from './filename/create.ts'
 
 const JSON_INDENT = 2
 
-/**
- * Writes one new timestamped snapshot into the data folder from a fresh scan.
- * Pure data collection: it never touches what shows the snapshots, so running
- * it back to back just adds another data point.
- */
-export async function collectSnapshot(
-  config: Config,
-  rootDir: string,
-  dataDir: string,
-  date: Date
-): Promise<Measure> {
-  const measure = scanMeasure(config, rootDir)
+type SnapshotRequest = Readonly<{
+  config: Config
+  dataDirectory: string
+  date: SnapshotDate
+  rootDirectory: string
+}>
+
+export async function collectSnapshot({
+  config,
+  dataDirectory,
+  date,
+  rootDirectory,
+}: SnapshotRequest): Promise<Measure> {
+  const measure = await scanMeasure(config, rootDirectory)
   if (measure.total.file === 0) {
     throw new Error(
-      `No files match include ${JSON.stringify(config.include)} under ${rootDir}: check the config's include.`
+      message.problem.includeEmpty(
+        JSON.stringify(config.include),
+        rootDirectory
+      )
     )
   }
-  mkdirSync(dataDir, { recursive: true })
-  const path = join(dataDir, createSnapshotFilename(date))
-  writeFileSync(
-    path,
-    await formatSource(
-      rootDir,
-      path,
-      JSON.stringify(measure, null, JSON_INDENT) + '\n'
-    )
-  )
+  const path = nodePath.join(dataDirectory, createSnapshotFilename(date))
+  const source = `${JSON.stringify(measure, undefined, JSON_INDENT)}\n`
+  await writeFileText(path, await formatSource(rootDirectory, path, source))
   return measure
 }
