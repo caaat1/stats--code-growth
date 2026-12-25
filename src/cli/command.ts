@@ -1,4 +1,5 @@
 export type CliCommand =
+  | 'backfill'
   | 'check'
   | 'collect'
   | 'drop'

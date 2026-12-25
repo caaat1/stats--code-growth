@@ -1,16 +1,10 @@
-import nodePath from 'node:path'
-
 import type { Config } from '../config.ts'
-import { writeFileText } from '../file/text/write.ts'
 import { scanMeasure } from '../measure/scan.ts'
 import type { Measure } from '../measure.ts'
 import { message } from '../message.ts'
-import { formatSource } from '../source/format.ts'
 
 import type { SnapshotDate } from './date.ts'
-import { createSnapshotFilename } from './filename/create.ts'
-
-const JSON_INDENT = 2
+import { writeSnapshot } from './write.ts'
 
 type SnapshotRequest = Readonly<{
   config: Config
@@ -34,8 +28,11 @@ export async function collectSnapshot({
       )
     )
   }
-  const path = nodePath.join(dataDirectory, createSnapshotFilename(date))
-  const source = `${JSON.stringify(measure, undefined, JSON_INDENT)}\n`
-  await writeFileText(path, await formatSource(rootDirectory, path, source))
+  await writeSnapshot({
+    dataDirectory,
+    date,
+    rootDirectory,
+    snapshot: measure,
+  })
   return measure
 }

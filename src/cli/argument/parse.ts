@@ -5,6 +5,7 @@ import type { CliArgument } from '../argument.ts'
 import type { CliCommand } from '../command.ts'
 
 const commandTaking: readonly CliCommand[] = [
+  'backfill',
   'check',
   'collect',
   'drop',

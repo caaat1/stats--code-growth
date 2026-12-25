@@ -50,6 +50,20 @@ function describeOmitted(folder: readonly MessageFolder[]): string[] {
   return ['', 'It leaves out:', ...describeFolder(folder)]
 }
 
+type MessageBackfill = Readonly<{
+  commit: readonly string[]
+  earlier: number
+}>
+
+function describeEarlier(count: number): string[] {
+  if (count === 0) {
+    return []
+  }
+  return [
+    `Earlier commits, holding nothing the config measures: ${String(count)}.`,
+  ]
+}
+
 export const message = {
   drift: {
     graphDataAt: (label: string): string =>
@@ -65,6 +79,20 @@ export const message = {
     page: (file: string): string => `${file} differs from this version's page`,
   },
   output: {
+    backfillDone: ({ commit, earlier }: MessageBackfill): string => {
+      const [first] = commit
+      if (first === undefined) {
+        return (
+          'Nothing to fill: no commit before the first snapshot changed ' +
+          'what the config measures.'
+        )
+      }
+      return [
+        `Snapshots added: ${String(commit.length)}, starting at ${first}.`,
+        ...describeEarlier(earlier),
+        'They are staged with the page: review them, then commit.',
+      ].join('\n')
+    },
     checkMatching: 'The page and latest.md match the snapshots.',
     checkRemedy: 'Run code-growth render to regenerate them.',
     initDone: (config: string, { include, omitted }: MessageInit): string =>
@@ -94,6 +122,8 @@ export const message = {
         '  run                 Take a snapshot of what is staged ' +
           'and render (the default)',
         '  collect             Take a snapshot only',
+        '  backfill            Add snapshots of the commits before ' +
+          'the first one',
         '  render              Render latest.md and the page from ' +
           'the snapshots',
         "  check               Report whether what's rendered " +
@@ -142,6 +172,8 @@ export const message = {
     fileUntracked: (path: string): string =>
       `${path} is not tracked by git, so removing it couldn't be undone: ` +
       'remove it yourself.',
+    historyShallow:
+      'This clone lacks its older commits: run git fetch --unshallow first.',
     includeEmpty: (include: string, root: string): string =>
       `Git holds no files matching include ${include} under ${root}: ` +
       "stage them with git add, or check the config's include.",
@@ -156,6 +188,8 @@ export const message = {
       `No package.json and no Git repository found above ${start}`,
     snapshotMalformed: (path: string): string => `${path} is not a snapshot`,
     snapshotUnknown: (path: string): string => `No such snapshot: ${path}`,
+    snapshotUnstaged: (data: string): string =>
+      `Stage or restore the snapshot changes in ${data} first.`,
     suggestionEmpty: (root: string, config: string): string =>
       `Found no folder to suggest under ${root}: write ${config} yourself.`,
   },

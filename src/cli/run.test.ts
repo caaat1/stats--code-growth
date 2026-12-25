@@ -232,3 +232,18 @@ await test('without a config a run points at init, and pre-commit still never bl
   assert.equal(hook.code, 0)
   assert.deepEqual(hook.line, [message.output.statsSkipped(missing)])
 })
+
+await test('backfill says what it added, then that nothing is left to fill', async () => {
+  const rootDirectory = await createProject()
+  await runGit(rootDirectory, 'commit', '--quiet', '-m', 'First')
+  const name = await runGit(rootDirectory, 'log', '--format=%h %s')
+  const { code, line } = await runCapturing(['backfill'], rootDirectory)
+  assert.equal(code, 0)
+  assert.deepEqual(line, [
+    message.output.backfillDone({ commit: [name.trim()], earlier: 0 }),
+  ])
+  const again = await runCapturing(['backfill'], rootDirectory)
+  assert.deepEqual(again.line, [
+    message.output.backfillDone({ commit: [], earlier: 0 }),
+  ])
+})
