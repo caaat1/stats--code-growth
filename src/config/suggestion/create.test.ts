@@ -92,3 +92,16 @@ await test('createConfigSuggestion takes a folder named like an object member as
     ['constructor']
   )
 })
+
+await test('createConfigSuggestion passes over installed packages that Git does not ignore', () => {
+  assert.deepEqual(
+    readPath(
+      createConfigSuggestion([
+        'node_modules/other/lib/b.js',
+        'node_modules/other/package.json',
+        'src/a.ts',
+      ])
+    ),
+    { include: ['src'], omitted: [] }
+  )
+})

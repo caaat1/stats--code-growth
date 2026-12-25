@@ -6,8 +6,10 @@ import { readConfigSuggestionFolderKind } from '../kind/read.ts'
 
 const MANIFEST = 'package.json'
 
-function isHidden(path: string): boolean {
-  return path.split('/').some((each) => each.startsWith('.'))
+function isForeign(path: string): boolean {
+  return path
+    .split('/')
+    .some((each) => each.startsWith('.') || each === 'node_modules')
 }
 
 function isPackage(directory: string): boolean {
@@ -46,9 +48,9 @@ function isCode(path: string): boolean {
 export function createConfigSuggestionFolderList(
   path: readonly string[]
 ): ConfigSuggestionFolder[] {
-  const visible = path.filter((each) => !isHidden(each))
-  const packageDirectory = findPackage(visible)
-  const code = visible.filter((each) => isCode(each))
+  const own = path.filter((each) => !isForeign(each))
+  const packageDirectory = findPackage(own)
+  const code = own.filter((each) => isCode(each))
   return Map.groupBy(code, (each) => readFolder(each, packageDirectory))
     .entries()
     .map(([folder, file]) => ({
