@@ -4,7 +4,7 @@ import nodePath from 'node:path'
 import { test } from 'node:test'
 
 import { message } from '../message.ts'
-import { findProjectRootDirectory } from '../project/root/directory/find.ts'
+import { findPackageRootDirectory } from '../package/root/directory/find.ts'
 import { isRecord } from '../record/is.ts'
 
 import { configDefault } from './default.ts'
@@ -58,7 +58,7 @@ await test('parseConfig refuses a file that is not a JSON object', () => {
 })
 
 await test('the shipped schema describes the same keys parseConfig takes', async () => {
-  const rootDirectory = await findProjectRootDirectory(import.meta.dirname)
+  const rootDirectory = await findPackageRootDirectory(import.meta.dirname)
   const text = await readFile(
     nodePath.join(rootDirectory, 'schema/config.json'),
     'utf8'

@@ -231,6 +231,7 @@ const raw = [
     },
   },
   {
+    commit: 'fd8e3ce Measure what is staged instead of what the folder holds',
     label: '12/25 14:05',
     withTest: {
       bytePerEntry: 515,
@@ -255,6 +256,33 @@ const raw = [
       file: 164,
       line: 3577,
       linePerFile: 21.8,
+    },
+  },
+  {
+    label: '12/25 14:09',
+    withTest: {
+      bytePerEntry: 515,
+      entry: 349,
+      linePerEntry: 16.8,
+      byteAllocated: 868352,
+      byte: 179572,
+      bytePerFile: 876,
+      bytePerLine: 30.6,
+      file: 205,
+      line: 5872,
+      linePerFile: 28.6,
+    },
+    withoutTest: {
+      bytePerEntry: 341,
+      entry: 312,
+      linePerEntry: 11.7,
+      byteAllocated: 696320,
+      byte: 106327,
+      bytePerFile: 633,
+      bytePerLine: 29.2,
+      file: 168,
+      line: 3644,
+      linePerFile: 21.7,
     },
   },
 ]

@@ -105,6 +105,8 @@ export const message = {
     prettierUnknown: "The project's Prettier has no format function",
     processFailed: (command: string, detail: string): string =>
       `Command failed: ${command}\n${detail}`,
+    projectRootMissing: (start: string): string =>
+      `No package.json and no Git repository found above ${start}`,
     snapshotMalformed: (path: string): string => `${path} is not a snapshot`,
     snapshotUnknown: (path: string): string => `No such snapshot: ${path}`,
   },

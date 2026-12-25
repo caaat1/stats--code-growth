@@ -53,7 +53,9 @@ Without a `config.json` it measures `src/`. To change that:
 }
 ```
 
-Every key is optional, and an unknown key is an error rather than silently ignored. `project` is the name that titles the page, by default the project's folder name; state it if your checkouts sit in folders named differently, or each render in another one renames it. Patterns are relative to the project root, which is the nearest folder holding a `package.json`. A bare folder takes in everything inside it. Dotfiles and dot-folders are always left out.
+Every key is optional, and an unknown key is an error rather than silently ignored. `project` is the name that titles the page, by default the project's folder name; state it if your checkouts sit in folders named differently, or each render in another one renames it. Patterns are relative to the project root. A bare folder takes in everything inside it. Dotfiles and dot-folders are always left out.
+
+The project root is the nearest folder, from where you run it upwards, that holds a `stats/general/config.json`; without one, the nearest that holds a `package.json`; without that, the root of the Git repository, which it never looks above. So a project in any language works, and so does a package inside a larger repository.
 
 ## Commands
 

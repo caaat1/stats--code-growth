@@ -8,7 +8,7 @@ import { createGitRepositoryStaged } from '../../test/helper/git/repository/stag
 import { runGit } from '../git/run.ts'
 import { readGraphDataEntry } from '../graph/data/entry/read.ts'
 import { readGraphDataName } from '../graph/data/name/read.ts'
-import { findProjectRootDirectory } from '../project/root/directory/find.ts'
+import { findPackageRootDirectory } from '../package/root/directory/find.ts'
 
 import { checkStats } from './check.ts'
 import { collectStats } from './collect.ts'
@@ -92,7 +92,7 @@ await test('renderStats writes every file in the style of a project with Prettie
       'package.json': '{}',
       'src/a.ts': 'x\n',
     },
-    await findProjectRootDirectory(import.meta.dirname)
+    await findPackageRootDirectory(import.meta.dirname)
   )
   const stats = await readStats(rootDirectory)
   await collectStats(stats, date)

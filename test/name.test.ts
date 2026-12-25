@@ -3,7 +3,7 @@ import { glob, readFile } from 'node:fs/promises'
 import nodePath from 'node:path'
 import { test } from 'node:test'
 
-import { findProjectRootDirectory } from '../src/project/root/directory/find.ts'
+import { findPackageRootDirectory } from '../src/package/root/directory/find.ts'
 
 import { deriveEntityName } from './helper/entity/name/derive.ts'
 
@@ -15,7 +15,7 @@ const exemption = new Set([
   'src/page/graph/script.ts',
 ])
 
-const rootDirectory = await findProjectRootDirectory(import.meta.dirname)
+const rootDirectory = await findPackageRootDirectory(import.meta.dirname)
 const found = await Array.fromAsync(glob('src/**/*.ts', { cwd: rootDirectory }))
 const path = found
   .map((each) => each.replaceAll('\\', '/'))

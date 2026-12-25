@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { createDirectory } from '../../test/helper/directory/create.ts'
-import { findProjectRootDirectory } from '../project/root/directory/find.ts'
+import { findPackageRootDirectory } from '../package/root/directory/find.ts'
 
 import { loadPrettier } from './load.ts'
 
 await test('loadPrettier finds a project with Prettier installed', async () => {
   const prettier = loadPrettier(
-    await findProjectRootDirectory(import.meta.dirname)
+    await findPackageRootDirectory(import.meta.dirname)
   )
   assert.equal(
     await prettier?.format('const a   = 1', { parser: 'babel' }),

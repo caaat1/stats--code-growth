@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { createGitRepository } from '../../../../test/helper/git/repository/create.ts'
 import { runGit } from '../../../git/run.ts'
 import { message } from '../../../message.ts'
-import { findProjectRootDirectory } from '../../../project/root/directory/find.ts'
+import { findPackageRootDirectory } from '../../../package/root/directory/find.ts'
 import { readSnapshotFile } from '../../../snapshot/file/read.ts'
 import { collectStats } from '../../collect.ts'
 import { readStats } from '../../read.ts'
@@ -189,8 +189,11 @@ await test('an unstaged change in the data folder skips the step', async () => {
   assert.equal(await runStatsPreCommit(await readStats(other), later), skip)
 })
 
-async function installHook(rootDirectory: string): Promise<undefined> {
-  const packageRootDirectory = await findProjectRootDirectory(
+async function installHook(
+  rootDirectory: string,
+  before = ''
+): Promise<undefined> {
+  const packageRootDirectory = await findPackageRootDirectory(
     import.meta.dirname
   )
   const hook = nodePath.join(rootDirectory, '.git', 'hooks', 'pre-commit')
@@ -212,7 +215,7 @@ async function installHook(rootDirectory: string): Promise<undefined> {
     .replaceAll('\\', '/')
   await writeFile(
     hook,
-    `#!/bin/sh\nTSX_TSCONFIG_PATH="${tsconfig}" "${node}" --import "${loader}" "${cli}" pre-commit\n`
+    `#!/bin/sh\n${before}TSX_TSCONFIG_PATH="${tsconfig}" "${node}" --import "${loader}" "${cli}" pre-commit\n`
   )
   await chmod(hook, 0o755)
 }
@@ -267,4 +270,19 @@ await test('a snapshot measures what the commit holds, without the unstaged edit
   const last = snapshot.at(-1)?.snapshot.total
   assert.equal(last?.file, 2)
   assert.equal(last.line, 3)
+})
+
+await test('as a real pre-commit hook it measures a package below the repository root', async () => {
+  const rootDirectory = await createGitRepository({
+    'package/a/src/a.py': 'x\n',
+    'package/a/stats/general/config.json': '{}',
+  })
+  await installHook(rootDirectory, 'cd package/a && ')
+  await runGit(rootDirectory, 'add', '--all')
+  await runGit(rootDirectory, 'commit', '--quiet', '-m', 'First')
+  assert.match(
+    await runGit(rootDirectory, 'show', '--name-only', '--format=', 'HEAD'),
+    /package\/a\/stats\/general\/data\/\d{4}-.*\.json/v
+  )
+  assert.equal(await runGit(rootDirectory, 'status', '--short'), '')
 })

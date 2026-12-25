@@ -5,7 +5,7 @@ import { test } from 'node:test'
 
 import { createGitRepositoryStaged } from '../../test/helper/git/repository/staged/create.ts'
 import { message } from '../message.ts'
-import { findProjectRootDirectory } from '../project/root/directory/find.ts'
+import { findPackageRootDirectory } from '../package/root/directory/find.ts'
 
 import { collectSnapshot } from './collect.ts'
 
@@ -56,7 +56,7 @@ await test('collectSnapshot writes in the style of a project with Prettier', asy
       'package.json': '{}',
       'src/a.ts': 'x\n',
     },
-    await findProjectRootDirectory(import.meta.dirname)
+    await findPackageRootDirectory(import.meta.dirname)
   )
   const dataDirectory = nodePath.join(rootDirectory, 'data')
   await collectSnapshot({
