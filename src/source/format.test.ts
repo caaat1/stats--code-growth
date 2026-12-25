@@ -31,3 +31,16 @@ await test('formatSource leaves the text alone in a project without Prettier', a
     source
   )
 })
+
+await test('formatSource leaves a file alone that Prettier has no parser for', async () => {
+  const rootDirectory = await findPackageRootDirectory(import.meta.dirname)
+  const source = '<svg   ></svg>'
+  assert.equal(
+    await formatSource(
+      rootDirectory,
+      nodePath.join(rootDirectory, 'x.svg'),
+      source
+    ),
+    source
+  )
+})

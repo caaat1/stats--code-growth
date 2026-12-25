@@ -75,8 +75,21 @@ export const message = {
       `graph/data.js does not name the project ${project}`,
     graphDataScope: (scope: string): string =>
       `graph/data.js does not name the scope ${scope}`,
+    graphSvg: 'graph.svg differs from the snapshots in data/',
     latestMd: 'latest.md differs from the newest snapshot in data/',
     page: (file: string): string => `${file} differs from this version's page`,
+  },
+  graph: {
+    line: 'lines',
+    subtitle: (count: number): string => {
+      if (count === 1) {
+        return '1 snapshot'
+      }
+      return `${String(count)} snapshots, evenly spaced`
+    },
+    title: (project: string): string => `${project}: lines over time`,
+    withTest: 'with tests',
+    withoutTest: 'without tests',
   },
   output: {
     backfillDone: ({ commit, earlier }: MessageBackfill): string => {
@@ -93,7 +106,7 @@ export const message = {
         'They are staged with the page: review them, then commit.',
       ].join('\n')
     },
-    checkMatching: 'The page and latest.md match the snapshots.',
+    checkMatching: 'The page, the chart and latest.md match the snapshots.',
     checkRemedy: 'Run codebase-growth render to regenerate them.',
     initDone: (config: string, { include, omitted }: MessageInit): string =>
       [
@@ -107,7 +120,8 @@ export const message = {
           'codebase-growth.',
       ].join('\n'),
     renderDone: (count: number, page: string): string =>
-      `Rendered latest.md and the page from ${String(count)} snapshot(s); ` +
+      `Rendered latest.md, the chart and the page from ${String(count)} ` +
+      'snapshot(s); ' +
       `open or reload ${page}`,
     renderEmpty: (folder: string): string =>
       `No snapshots in ${folder} yet: nothing to render; take one first.`,
@@ -124,8 +138,8 @@ export const message = {
         '  collect             Take a snapshot only',
         '  backfill            Add snapshots of the commits before ' +
           'the first one',
-        '  render              Render latest.md and the page from ' +
-          'the snapshots',
+        '  render              Render latest.md, the chart and the page ' +
+          'from the snapshots',
         "  check               Report whether what's rendered " +
           'matches the snapshots',
         '  drop <snapshot>...  Take snapshots out of the history ' +

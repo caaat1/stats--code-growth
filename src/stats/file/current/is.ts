@@ -1,4 +1,5 @@
 import { readFileOrEmpty } from '../../../file/or/empty/read.ts'
+import { normalizeSourceNewline } from '../../../source/newline/normalize.ts'
 import { formatSource } from '../../../source/format.ts'
 
 export async function isStatsFileCurrent(
@@ -9,7 +10,7 @@ export async function isStatsFileCurrent(
   const written = await readFileOrEmpty(path)
   const [expected, actual] = await Promise.all([
     formatSource(rootDirectory, path, source),
-    formatSource(rootDirectory, path, written),
+    formatSource(rootDirectory, path, normalizeSourceNewline(written)),
   ])
   return expected === actual
 }

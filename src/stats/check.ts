@@ -1,5 +1,6 @@
 import { readFileOrEmpty } from '../file/or/empty/read.ts'
 import { readGraphDataName } from '../graph/data/name/read.ts'
+import { renderGraphSvg } from '../graph/svg/render.ts'
 import { message } from '../message.ts'
 import { readSnapshotFile } from '../snapshot/file/read.ts'
 import type { Stats } from '../stats.ts'
@@ -26,6 +27,16 @@ async function findLatestMdDrift(
   return [message.drift.latestMd]
 }
 
+async function findGraphSvgDrift(
+  { path, rootDirectory }: Stats,
+  graphSvg: string
+): Promise<string[]> {
+  if (await isStatsFileCurrent(rootDirectory, path.graphSvg, graphSvg)) {
+    return []
+  }
+  return [message.drift.graphSvg]
+}
+
 export async function checkStats(stats: Stats): Promise<string[]> {
   const { config, path } = stats
   const snapshotFile = await readSnapshotFile(path.data)
@@ -43,6 +54,7 @@ export async function checkStats(stats: Stats): Promise<string[]> {
   }
   return [
     ...drift,
+    ...(await findGraphSvgDrift(stats, renderGraphSvg(project, snapshotFile))),
     ...(await findLatestMdDrift(stats, latestMd)),
     ...(await findStatsPageDrift(stats)),
   ]

@@ -72,6 +72,7 @@ await test('checkStats holds the files to a name the config states', async () =>
   }
   assert.deepEqual(await checkStats(named), [
     message.drift.graphDataProject('named'),
+    message.drift.graphSvg,
     message.drift.latestMd,
   ])
   await renderStats(named)
@@ -99,4 +100,13 @@ await test('checkStats reports graph data naming another scope', async () => {
   assert.deepEqual(await checkStats(stats), [
     message.drift.graphDataScope('src'),
   ])
+})
+
+await test('checkStats reports an edited chart, but not one checked out with Windows line ends', async () => {
+  const stats = await createRenderedStats()
+  const source = await readFile(stats.path.graphSvg, 'utf8')
+  await writeFile(stats.path.graphSvg, source.replaceAll('\n', '\r\n'))
+  assert.deepEqual(await checkStats(stats), [])
+  await appendFile(stats.path.graphSvg, '<!-- edited -->')
+  assert.deepEqual(await checkStats(stats), [message.drift.graphSvg])
 })

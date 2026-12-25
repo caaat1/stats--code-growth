@@ -4,6 +4,10 @@ Track how a codebase grows. A Git hook takes one size snapshot per commit and ke
 
 Line counters tell you how big a project is today. codebase-growth tells you how it got there: when it doubled, whether files are getting bigger or just more numerous, and how much of it is tests.
 
+![The lines in this repo over its history, with and without tests](https://raw.githubusercontent.com/caaat1/stats--codebase-growth/HEAD/stats/general/graph.svg)
+
+That is this repo's own chart, redrawn by its own hook.
+
 ## What it measures
 
 Bytes, lines, files and entries (files plus folders), and the ratios between them: bytes per file, lines per file, bytes per line. Tests are tallied apart, so the page can show the history with or without them.
@@ -44,6 +48,16 @@ That adds a snapshot for every commit before your first one that changed what th
 
 It measures by today's config: commits from when the code lived in another folder have nothing to measure, and it tells you how many there are. Each snapshot keeps the name of its commit, which a later rebase leaves out of date.
 
+## Show it in your README
+
+Every render also draws `stats/general/graph.svg`, a still picture of the lines over the whole history, with and without tests, in the reader's light or dark theme. One line in your README shows it, and the hook keeps it current:
+
+```md
+![Lines over time](stats/general/graph.svg)
+```
+
+Where the README is also shown outside the repo, as on npm, give the full address instead: `https://raw.githubusercontent.com/<owner>/<repo>/HEAD/stats/general/graph.svg`.
+
 ## What it keeps in your repo
 
 Everything goes in `stats/general/`, and all of it is meant to be committed:
@@ -52,6 +66,7 @@ Everything goes in `stats/general/`, and all of it is meant to be committed:
 - `latest.md` shows the newest snapshot as tables, with the change since the one before.
 - `graph.html` is the page; open it from disk, with nothing installed. Hovering a point shows its commit.
 - `graph/` holds what the page loads.
+- `graph.svg` is the chart for your README.
 - `config.json` is yours: what to measure.
 
 The page loads Chart.js from jsDelivr, so viewing it needs a network connection.
@@ -81,7 +96,7 @@ The project root is the nearest folder, from where you run it upwards, that hold
 | `codebase-growth init`           | Write a config that measures the folders holding code         |
 | `codebase-growth`                | Take a snapshot of what is staged and render                  |
 | `codebase-growth collect`        | Take a snapshot only                                          |
-| `codebase-growth render`         | Render `latest.md` and the page from the snapshots            |
+| `codebase-growth render`         | Render `latest.md`, the chart and the page from the snapshots |
 | `codebase-growth backfill`       | Add and stage snapshots of the commits before the first one   |
 | `codebase-growth check`          | Exit 1 if what's rendered doesn't match the snapshots, for CI |
 | `codebase-growth drop <file>...` | Take snapshots out of the history, re-render and stage        |
