@@ -36,6 +36,14 @@ npx --no-install codebase-growth pre-commit || true
 
 The step only acts when a commit stages something measured, stages exactly the files it writes, and never blocks a commit. It skips while the snapshots folder holds changes you haven't staged, so the page never shows a snapshot the commit lacks.
 
+When a commit adds far more code than is usual for the project, the step says so, which is the moment to notice a generated file or a copied folder that slipped in:
+
+```text
+This commit adds 10,661 lines; a typical one here adds 193.
+```
+
+It speaks up at ten times the typical step and 200 lines or more. Typical is the median of the steps that grew among the last 20, so it stays quiet until at least ten of them have.
+
 A snapshot measures what is staged in Git, not what the folder holds: it describes exactly the commit it joins, whatever edits you leave out of it, and comes out the same on every machine. So run `git add` before taking a first snapshot of new files. Files Git ignores never count, and neither do empty folders, which Git doesn't record.
 
 ## Fill in the past
