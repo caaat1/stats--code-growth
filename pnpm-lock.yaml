@@ -193,8 +193,8 @@ importers:
         specifier: github:caaat1/eslint--config--taut#v0.1.16
         version: https://codeload.github.com/caaat1/eslint--config--taut/tar.gz/5b861e1ca4b13632f76ff4da366917088e7c181a(eslint@10.15.0)(typescript@6.0.3)
       '@fibber/hwb-workbench':
-        specifier: github:caaat1/npm--workbench-color-customizations--hwb#v0.3.1
-        version: https://codeload.github.com/caaat1/npm--workbench-color-customizations--hwb/tar.gz/053463bde45bc642d7685039f54375c77c809465(@fibber/eslint-config-taut@https://codeload.github.com/caaat1/eslint--config--taut/tar.gz/5b861e1ca4b13632f76ff4da366917088e7c181a(eslint@10.15.0)(typescript@6.0.3))
+        specifier: github:caaat1/npm--workbench-color-customizations--hwb#v0.4.0
+        version: https://codeload.github.com/caaat1/npm--workbench-color-customizations--hwb/tar.gz/e0f4b61fcac1d2a0317ae8c57d4570c20e6a51c8(@fibber/eslint-config-taut@https://codeload.github.com/caaat1/eslint--config--taut/tar.gz/5b861e1ca4b13632f76ff4da366917088e7c181a(eslint@10.15.0)(typescript@6.0.3))
       '@types/jsdom':
         specifier: ^30.0.0
         version: 30.0.0
@@ -534,9 +534,9 @@ packages:
       eslint: ^10.15.0
       typescript: ~6.0.3
 
-  '@fibber/hwb-workbench@https://codeload.github.com/caaat1/npm--workbench-color-customizations--hwb/tar.gz/053463bde45bc642d7685039f54375c77c809465':
-    resolution: {gitHosted: true, integrity: sha512-JvJDg0tusjeHtNOOg1SUw/Mb8+NrLMitQuweujrB1y+/xzy3mnshWCkRiCkpOGJkCOsUhxEo0xJyYxuLy7HrFw==, tarball: https://codeload.github.com/caaat1/npm--workbench-color-customizations--hwb/tar.gz/053463bde45bc642d7685039f54375c77c809465}
-    version: 0.3.1
+  '@fibber/hwb-workbench@https://codeload.github.com/caaat1/npm--workbench-color-customizations--hwb/tar.gz/e0f4b61fcac1d2a0317ae8c57d4570c20e6a51c8':
+    resolution: {gitHosted: true, integrity: sha512-mNoEsFIh8/g+cewEf4hUF9Y1aHeCAQ4NU7y8FjZksMlljkgcFaX/ho9ENE5wNDySxL+d9dJOPydRDzaiNdO1Gg==, tarball: https://codeload.github.com/caaat1/npm--workbench-color-customizations--hwb/tar.gz/e0f4b61fcac1d2a0317ae8c57d4570c20e6a51c8}
+    version: 0.4.0
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
@@ -2084,7 +2084,7 @@ snapshots:
       - supports-color
       - ts-declaration-location
 
-  '@fibber/hwb-workbench@https://codeload.github.com/caaat1/npm--workbench-color-customizations--hwb/tar.gz/053463bde45bc642d7685039f54375c77c809465(@fibber/eslint-config-taut@https://codeload.github.com/caaat1/eslint--config--taut/tar.gz/5b861e1ca4b13632f76ff4da366917088e7c181a(eslint@10.15.0)(typescript@6.0.3))':
+  '@fibber/hwb-workbench@https://codeload.github.com/caaat1/npm--workbench-color-customizations--hwb/tar.gz/e0f4b61fcac1d2a0317ae8c57d4570c20e6a51c8(@fibber/eslint-config-taut@https://codeload.github.com/caaat1/eslint--config--taut/tar.gz/5b861e1ca4b13632f76ff4da366917088e7c181a(eslint@10.15.0)(typescript@6.0.3))':
     dependencies:
       jsonc-parser: 3.3.1
     optionalDependencies:
