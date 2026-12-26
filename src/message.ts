@@ -1,3 +1,6 @@
+import { formatNumber } from './number/format.ts'
+import type { SnapshotGrowthUnusual } from './snapshot/growth/unusual.ts'
+
 type MessageAverage = Readonly<{
   bytePerFile: string
   bytePerLine: string
@@ -156,6 +159,9 @@ export const message = {
       ].join('\n'),
   },
   preCommit: {
+    growthUnusual: ({ line, typical }: SnapshotGrowthUnusual): string =>
+      `This commit adds ${formatNumber(line)} lines; ` +
+      `a typical one here adds ${formatNumber(typical)}.`,
     nothingStaged:
       'No staged measured or snapshot changes: stats snapshot skipped.',
     rendered: 'Stats re-rendered from the staged snapshots.',

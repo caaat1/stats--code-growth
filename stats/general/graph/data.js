@@ -573,6 +573,7 @@ const raw = [
     },
   },
   {
+    commit: 'aa2784f Draw a chart for the README',
     label: '12/25 18:48',
     withTest: {
       bytePerEntry: 550,
@@ -597,6 +598,33 @@ const raw = [
       file: 210,
       line: 4828,
       linePerFile: 23,
+    },
+  },
+  {
+    label: '12/26 12:38',
+    withTest: {
+      bytePerEntry: 555,
+      entry: 434,
+      linePerEntry: 18.1,
+      byteAllocated: 1093632,
+      byte: 240791,
+      bytePerFile: 937,
+      bytePerLine: 30.6,
+      file: 257,
+      line: 7865,
+      linePerFile: 30.6,
+    },
+    withoutTest: {
+      bytePerEntry: 364,
+      entry: 389,
+      linePerEntry: 12.6,
+      byteAllocated: 880640,
+      byte: 141625,
+      bytePerFile: 668,
+      bytePerLine: 29,
+      file: 212,
+      line: 4890,
+      linePerFile: 23.1,
     },
   },
 ]

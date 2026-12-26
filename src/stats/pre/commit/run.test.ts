@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { chmod, readdir, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, readdir, writeFile } from 'node:fs/promises'
 import nodePath from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
@@ -68,6 +68,31 @@ await test('staging what is measured stages a snapshot and the generated files, 
     'stats/general/graph/data.js',
     'stats/general/latest.md',
   ])
+})
+
+await test('a commit growing the code far more than its last ones is told so', async () => {
+  const rootDirectory = await createProject()
+  const data = nodePath.join(rootDirectory, 'stats', 'general', 'data')
+  await mkdir(data)
+  await Promise.all(
+    Array.from({ length: 11 }, async (...[, index]) => {
+      const total = { byte: 1, file: 1, line: 1 + index * 5 }
+      await writeFile(
+        nodePath.join(data, `2026-09-${String(index + 10)}T00-00-00.json`),
+        JSON.stringify({ total })
+      )
+    })
+  )
+  await runGit(rootDirectory, 'add', '--all')
+  await writeFile(nodePath.join(rootDirectory, 'src/a.ts'), 'x\n'.repeat(1300))
+  await runGit(rootDirectory, 'add', '--', 'src/a.ts')
+  assert.equal(
+    await runStatsPreCommit(await readStats(rootDirectory), later),
+    [
+      message.preCommit.snapshotTaken,
+      message.preCommit.growthUnusual({ line: 1250, typical: 5 }),
+    ].join('\n')
+  )
 })
 
 await test('the first snapshot stages the page along with it', async () => {
